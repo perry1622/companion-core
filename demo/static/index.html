@@ -3,26 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff6f8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Momo" />
   <title>Momo · 轻量情绪陪伴 (companion-core)</title>
-  <meta name="description" content="companion-core 轻量化情绪聚类判定与陪伴对话 Release 版本，支持 DeepSeek API 即时接入。" />
+  <meta name="description" content="companion-core 轻量化情绪聚类判定与陪伴对话，手机浏览器打开即用，支持 DeepSeek API 即时接入。" />
   <style>
     :root {
       --bg-base: #fff6f8;
       --ink: #3a2430;
       --ink-soft: #6f5362;
       --ink-muted: #9a7d8b;
-      --rose-50: #fff0f4;
-      --rose-100: #ffe0ea;
-      --rose-200: #ffc5d8;
       --rose-400: #f47fa6;
       --rose-500: #e86290;
       --rose-600: #d64b7b;
-      --peach-200: #ffd8c7;
       --glass-shell: rgba(255, 255, 255, 0.56);
-      --glass-card: rgba(255, 255, 255, 0.72);
-      --glass-strong: rgba(255, 252, 253, 0.84);
       --glass-border: rgba(255, 255, 255, 0.86);
-      --glass-stroke: rgba(232, 130, 165, 0.18);
       --shadow-shell: 0 24px 64px rgba(198, 102, 138, 0.13), 0 4px 18px rgba(198, 102, 138, 0.06);
       --shadow-soft: 0 8px 24px rgba(198, 102, 138, 0.09);
       --mood-tint: rgba(255, 192, 214, 0.48);
@@ -46,7 +43,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Soft ambient frosted-glass backdrop blobs */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -62,26 +58,17 @@
       transition: background 1.2s ease, transform 1.2s ease;
     }
     .orb-1 {
-      width: 520px;
-      height: 520px;
-      top: -160px;
-      left: -110px;
+      width: 520px; height: 520px; top: -160px; left: -110px;
       background: radial-gradient(circle, rgba(255, 184, 210, 0.72), rgba(255, 220, 232, 0.15) 70%);
       animation: driftA 16s ease-in-out infinite alternate;
     }
     .orb-2 {
-      width: 480px;
-      height: 480px;
-      bottom: -150px;
-      right: -100px;
+      width: 480px; height: 480px; bottom: -150px; right: -100px;
       background: radial-gradient(circle, rgba(255, 206, 188, 0.72), rgba(255, 234, 224, 0.12) 70%);
       animation: driftB 19s ease-in-out infinite alternate;
     }
     .orb-3 {
-      width: 360px;
-      height: 360px;
-      top: 38%;
-      right: 16%;
+      width: 360px; height: 360px; top: 38%; right: 16%;
       background: radial-gradient(circle, var(--mood-tint), rgba(255, 240, 246, 0.05) 72%);
       animation: driftC 14s ease-in-out infinite alternate;
     }
@@ -89,7 +76,6 @@
     @keyframes driftB { from { transform: translate(0, 0) scale(1); } to { transform: translate(-28px, -20px) scale(1.05); } }
     @keyframes driftC { from { transform: translate(0, 0) scale(0.96); } to { transform: translate(-18px, 26px) scale(1.08); } }
 
-    /* Main Frosted Chat Shell */
     .app-shell {
       position: relative;
       z-index: 1;
@@ -106,13 +92,12 @@
       overflow: hidden;
     }
 
-    /* Header */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 16px 22px;
+      gap: 10px;
+      padding: 15px 20px;
       background: rgba(255, 255, 255, 0.42);
       border-bottom: 1px solid rgba(255, 255, 255, 0.72);
       flex-shrink: 0;
@@ -120,56 +105,32 @@
     .identity {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
     }
     .avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 16px;
+      width: 40px; height: 40px; border-radius: 15px;
       background: linear-gradient(135deg, #ffd2e2 0%, #ffb4ce 52%, #ffc9b8 100%);
       border: 1.5px solid rgba(255, 255, 255, 0.92);
       box-shadow: 0 6px 16px rgba(232, 98, 144, 0.22);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      display: grid; place-items: center; flex-shrink: 0;
     }
-    .title-group {
-      min-width: 0;
-    }
+    .title-group { min-width: 0; }
     .title-group h1 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
+      margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
+      display: flex; align-items: center; gap: 6px;
     }
     .version-badge {
-      font-size: 10px;
-      font-weight: 600;
-      font-family: var(--mono);
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(244, 127, 166, 0.14);
-      color: var(--rose-600);
+      font-size: 10px; font-weight: 600; font-family: var(--mono);
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(244, 127, 166, 0.14); color: var(--rose-600);
     }
     .subtitle {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 12px; color: var(--ink-muted); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 
     .glass-btn {
       appearance: none;
@@ -179,218 +140,109 @@
       -webkit-backdrop-filter: blur(12px);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 8px 13px;
-      border-radius: 999px;
+      font-size: 12.5px; font-weight: 500;
+      padding: 7px 12px; border-radius: 999px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px;
       box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
       transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
-    .glass-btn:hover {
-      background: rgba(255, 255, 255, 0.86);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(198, 102, 138, 0.13);
-    }
+    .glass-btn:hover { background: rgba(255, 255, 255, 0.88); transform: translateY(-1px); }
     .glass-btn:active { transform: translateY(0); }
     .glass-btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
-
-    .glass-btn.icon-only {
-      padding: 8px;
-      width: 36px;
-      height: 36px;
-      justify-content: center;
-    }
+    .glass-btn.icon-only { padding: 7px; width: 34px; height: 34px; justify-content: center; }
     .glass-btn.primary {
       background: linear-gradient(135deg, #f379a3 0%, #eb5e8f 100%);
       border-color: rgba(255, 255, 255, 0.45);
       color: #fff;
       box-shadow: 0 8px 20px rgba(232, 98, 144, 0.28);
     }
-    .glass-btn.primary:hover {
-      background: linear-gradient(135deg, #f586ac 0%, #e45084 100%);
-      box-shadow: 0 10px 24px rgba(232, 98, 144, 0.34);
-    }
+    .glass-btn.primary:hover { background: linear-gradient(135deg, #f586ac 0%, #e45084 100%); }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
-      flex-shrink: 0;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18); flex-shrink: 0;
     }
-    .status-dot.connected {
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
-    }
+    .status-dot.connected { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
 
-    /* Chat Area */
     .chat-feed {
-      flex: 1;
-      overflow-y: auto;
-      padding: 22px 24px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      scroll-behavior: smooth;
+      flex: 1; overflow-y: auto; padding: 20px 22px 14px;
+      display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth;
     }
-    .chat-feed::-webkit-scrollbar { width: 6px; }
-    .chat-feed::-webkit-scrollbar-thumb {
-      background: rgba(214, 128, 158, 0.25);
-      border-radius: 999px;
-    }
+    .chat-feed::-webkit-scrollbar { width: 5px; }
+    .chat-feed::-webkit-scrollbar-thumb { background: rgba(214, 128, 158, 0.25); border-radius: 999px; }
 
     .msg-row {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-width: 82%;
-      animation: msgIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex; flex-direction: column; gap: 6px; max-width: 84%;
+      animation: msgIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes msgIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .msg-row.user {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-    .msg-row.assistant {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
+    @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
 
     .bubble {
-      padding: 13px 17px;
-      font-size: 14.5px;
-      line-height: 1.65;
-      letter-spacing: 0.1px;
-      word-break: break-word;
-      white-space: pre-wrap;
+      padding: 12px 16px; font-size: 14.5px; line-height: 1.65;
+      letter-spacing: 0.1px; word-break: break-word; white-space: pre-wrap;
     }
     .msg-row.user .bubble {
       background: linear-gradient(135deg, #f37ca5 0%, #f697a8 100%);
-      color: #fff;
-      border-radius: 20px 20px 6px 20px;
+      color: #fff; border-radius: 20px 20px 6px 20px;
       box-shadow: 0 10px 24px rgba(235, 102, 148, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
     .msg-row.assistant .bubble {
       background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      color: var(--ink);
-      border-radius: 20px 20px 20px 6px;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      color: var(--ink); border-radius: 20px 20px 20px 6px;
       border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow: var(--shadow-soft);
     }
     .typing-caret {
-      display: inline-block;
-      width: 6px;
-      height: 14px;
-      margin-left: 3px;
-      border-radius: 3px;
-      background: var(--rose-400);
-      vertical-align: -2px;
+      display: inline-block; width: 6px; height: 14px; margin-left: 3px;
+      border-radius: 3px; background: var(--rose-400); vertical-align: -2px;
       animation: blink 0.9s infinite;
     }
     @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.18; } }
 
-    /* Delicate instant emotion tag under user message */
-    .emotion-tag-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
+    .emotion-tag-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .emotion-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      color: var(--ink-soft);
-      background: rgba(255, 255, 255, 0.66);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07); cursor: pointer; user-select: none;
     }
-    .emotion-pill:hover { background: rgba(255, 255, 255, 0.92); }
-    .emotion-pill .ms {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      color: var(--ink-muted);
-    }
+    .emotion-pill:hover { background: rgba(255, 255, 255, 0.94); }
+    .emotion-pill .ms { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
     .emotion-pill .state-flag {
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(244, 127, 166, 0.14);
-      color: var(--rose-600);
+      font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(244, 127, 166, 0.14); color: var(--rose-600);
     }
-    .emotion-pill .state-flag.hold {
-      background: rgba(148, 163, 184, 0.15);
-      color: var(--ink-soft);
-    }
+    .emotion-pill .state-flag.hold { background: rgba(148, 163, 184, 0.15); color: var(--ink-soft); }
     .emotion-detail {
-      display: none;
-      font-size: 11px;
-      font-family: var(--mono);
-      color: var(--ink-soft);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 12px;
-      padding: 6px 10px;
-      text-align: right;
-      line-height: 1.55;
+      display: none; font-size: 11px; font-family: var(--mono); color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.74); border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 12px; padding: 6px 10px; text-align: right; line-height: 1.55;
     }
     .emotion-detail.open { display: block; }
 
-    /* Starter prompt chips */
-    .starter-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 2px;
-    }
+    .starter-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
     .starter-chip {
       border: 1px solid rgba(255, 255, 255, 0.88);
       background: rgba(255, 255, 255, 0.56);
-      color: var(--ink-soft);
-      font-size: 12.5px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      font-family: var(--sans);
+      color: var(--ink-soft); font-size: 12.5px; padding: 7px 13px; border-radius: 999px;
+      cursor: pointer; transition: all 0.16s ease; font-family: var(--sans);
     }
-    .starter-chip:hover {
-      background: rgba(255, 255, 255, 0.88);
-      color: var(--rose-600);
-      transform: translateY(-1px);
-    }
+    .starter-chip:hover { background: rgba(255, 255, 255, 0.9); color: var(--rose-600); transform: translateY(-1px); }
 
-    /* Bottom Composer Dock */
     .composer-dock {
-      padding: 12px 20px 18px;
+      padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px));
       flex-shrink: 0;
     }
     .composer-box {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      padding: 8px 8px 8px 18px;
-      border-radius: 26px;
+      display: flex; align-items: flex-end; gap: 10px;
+      padding: 8px 8px 8px 18px; border-radius: 26px;
       background: rgba(255, 255, 255, 0.76);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
       border: 1.5px solid rgba(255, 255, 255, 0.94);
       box-shadow: 0 10px 28px rgba(198, 102, 138, 0.10);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -400,267 +252,115 @@
       box-shadow: 0 12px 32px rgba(232, 98, 144, 0.16);
     }
     .composer-box textarea {
-      flex: 1;
-      border: none;
-      background: transparent;
-      resize: none;
-      outline: none;
-      font-family: var(--sans);
-      font-size: 14.5px;
-      line-height: 1.5;
-      color: var(--ink);
-      max-height: 112px;
-      padding: 7px 0;
+      flex: 1; border: none; background: transparent; resize: none; outline: none;
+      font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink);
+      max-height: 112px; padding: 6px 0;
     }
     .composer-box textarea::placeholder { color: #b293a1; }
     .send-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: none;
+      width: 40px; height: 40px; border-radius: 50%; border: none;
       background: linear-gradient(135deg, #f379a3 0%, #e85d8d 100%);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
       box-shadow: 0 6px 16px rgba(232, 98, 144, 0.3);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .send-btn:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 8px 20px rgba(232, 98, 144, 0.36); }
+    .send-btn:hover { transform: translateY(-1px) scale(1.03); }
     .send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-    /* Frosted Modals & Slide-over Drawer */
     .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(72, 36, 52, 0.22);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 40;
+      position: fixed; inset: 0; background: rgba(72, 36, 52, 0.22);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 40;
     }
     .overlay.open { display: flex; }
 
     .modal-card {
-      width: min(440px, 100%);
-      border-radius: 26px;
-      background: rgba(255, 252, 253, 0.88);
-      backdrop-filter: blur(28px) saturate(165%);
-      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      width: min(440px, 100%); border-radius: 26px;
+      background: rgba(255, 252, 253, 0.9);
+      backdrop-filter: blur(28px) saturate(165%); -webkit-backdrop-filter: blur(28px) saturate(165%);
       border: 1.5px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 24px 60px rgba(170, 74, 112, 0.18);
-      padding: 22px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 22px 24px; display: flex; flex-direction: column; gap: 14px;
       animation: msgIn 0.2s ease;
     }
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .modal-head h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    .modal-desc {
-      margin: -4px 0 2px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      line-height: 1.55;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; }
+    .modal-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-desc { margin: -4px 0 2px; font-size: 12.5px; color: var(--ink-muted); line-height: 1.55; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--ink-soft);
-      font-weight: 500;
-    }
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .field input[type="text"],
-    .field input[type="password"],
-    .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 13px;
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .field input[type="text"], .field input[type="password"], .field textarea {
+      width: 100%; padding: 10px 12px; border-radius: 13px;
       border: 1px solid rgba(232, 130, 165, 0.24);
-      background: rgba(255, 255, 255, 0.82);
-      color: var(--ink);
-      font-size: 13px;
-      font-family: var(--mono);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink); font-size: 13px; font-family: var(--mono); outline: none;
     }
     .field input:focus, .field textarea:focus {
-      border-color: var(--rose-400);
-      box-shadow: 0 0 0 3px rgba(244, 127, 166, 0.16);
+      border-color: var(--rose-400); box-shadow: 0 0 0 3px rgba(244, 127, 166, 0.16);
     }
     .eye-btn {
-      position: absolute;
-      right: 8px;
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      cursor: pointer;
-      padding: 4px 6px;
-      font-size: 12px;
+      position: absolute; right: 8px; border: none; background: transparent;
+      color: var(--ink-muted); cursor: pointer; padding: 4px 6px; font-size: 12px;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--ink-soft);
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); }
     .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .check-row input[type="checkbox"] { accent-color: var(--rose-500); }
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 4px;
-    }
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
 
-    /* Slide-over Mood Insights Drawer */
     .drawer-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(72, 36, 52, 0.18);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: none;
-      justify-content: flex-end;
-      z-index: 40;
+      position: fixed; inset: 0; background: rgba(72, 36, 52, 0.18);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: none; justify-content: flex-end; z-index: 40;
     }
     .drawer-overlay.open { display: flex; }
     .drawer {
-      width: min(400px, 92vw);
-      height: 100%;
-      background: rgba(255, 251, 252, 0.88);
-      backdrop-filter: blur(28px) saturate(165%);
-      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      width: min(400px, 92vw); height: 100%;
+      background: rgba(255, 251, 252, 0.9);
+      backdrop-filter: blur(28px) saturate(165%); -webkit-backdrop-filter: blur(28px) saturate(165%);
       border-left: 1.5px solid rgba(255, 255, 255, 0.94);
       box-shadow: -16px 0 44px rgba(170, 74, 112, 0.14);
-      padding: 20px 22px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
       animation: slideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes slideLeft { from { transform: translateX(28px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
     .drawer-section {
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 18px;
-      padding: 14px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 18px; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px;
     }
-    .sec-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-soft);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .va-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .sec-title { font-size: 12px; font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; align-items: center; }
+    .va-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .va-svg {
-      width: 118px;
-      height: 118px;
-      border-radius: 14px;
-      background: rgba(255, 244, 248, 0.72);
-      border: 1px solid rgba(244, 127, 166, 0.22);
-      flex-shrink: 0;
+      width: 116px; height: 116px; border-radius: 14px;
+      background: rgba(255, 244, 248, 0.72); border: 1px solid rgba(244, 127, 166, 0.22); flex-shrink: 0;
     }
-    .bar-row {
-      display: grid;
-      grid-template-columns: 84px 1fr 38px;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-    }
-    .bar-track {
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(244, 127, 166, 0.12);
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.28s ease;
-    }
+    .bar-row { display: grid; grid-template-columns: 84px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; }
+    .bar-track { height: 7px; border-radius: 999px; background: rgba(244, 127, 166, 0.12); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.28s ease; }
 
-    .slider-item {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-size: 12px;
-      color: var(--ink-soft);
-    }
+    .slider-item { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--ink-soft); }
     .slider-item div { display: flex; justify-content: space-between; }
     .slider-item span:last-child { font-family: var(--mono); color: var(--ink); }
     .slider-item input[type="range"] { width: 100%; accent-color: var(--rose-500); }
 
     .toast {
-      position: fixed;
-      top: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 252, 253, 0.94);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(244, 127, 166, 0.35);
-      box-shadow: 0 12px 32px rgba(170, 74, 112, 0.18);
-      color: var(--ink);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      display: none;
-      z-index: 60;
-      white-space: nowrap;
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 252, 253, 0.95); backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 127, 166, 0.35); box-shadow: 0 12px 32px rgba(170, 74, 112, 0.18);
+      color: var(--ink); padding: 9px 16px; border-radius: 999px; font-size: 13px;
+      display: none; z-index: 60; max-width: 90vw; text-align: center;
     }
 
     @media (max-width: 640px) {
       body { padding: 0; }
-      .app-shell {
-        width: 100%;
-        height: 100dvh;
-        border-radius: 0;
-        border: none;
-      }
-      .topbar { padding: 12px 14px; }
-      .chat-feed { padding: 16px 14px 12px; }
-      .composer-dock { padding: 10px 12px 14px; }
+      .app-shell { width: 100%; height: 100dvh; border-radius: 0; border: none; }
+      .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
+      .chat-feed { padding: 14px 12px 10px; }
+      .composer-dock { padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
       .msg-row { max-width: 90%; }
       .grid-2 { grid-template-columns: 1fr; }
+      .api-btn-text { display: inline; font-size: 12px; }
     }
   </style>
 </head>
@@ -675,14 +375,14 @@
     <header class="topbar">
       <div class="identity">
         <div class="avatar" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
             <path d="M12 4.5C13.7 4.5 14.9 6.1 14.5 7.8C16.2 7.2 18.1 8.2 18.4 9.9C18.7 11.6 17.4 13.1 15.7 13.3C16.8 14.7 16.4 16.8 14.9 17.7C13.5 18.5 11.7 18 11 16.6C10.3 18 8.5 18.5 7.1 17.7C5.6 16.8 5.2 14.7 6.3 13.3C4.6 13.1 3.3 11.6 3.6 9.9C3.9 8.2 5.8 7.2 7.5 7.8C7.1 6.1 8.3 4.5 10 4.5C10.7 4.5 11.4 4.8 12 5.4C12.6 4.8 13.3 4.5 12 4.5Z" fill="#fff" fill-opacity="0.95"/>
             <circle cx="11" cy="11.5" r="2.2" fill="#f0729e"/>
           </svg>
         </div>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.1</span></h1>
-          <div id="statusSubtitle" class="subtitle">正在连接轻量情绪引擎...</div>
+          <h1>Momo <span class="version-badge">v0.1.1</span></h1>
+          <div id="statusSubtitle" class="subtitle">初始化轻量情绪引擎...</div>
         </div>
       </div>
 
@@ -694,7 +394,7 @@
 
         <button id="btnApiModal" class="glass-btn" title="配置 DeepSeek API Key">
           <span id="apiDot" class="status-dot"></span>
-          <span>DeepSeek API</span>
+          <span class="api-btn-text">DeepSeek API</span>
         </button>
 
         <button id="btnReset" class="glass-btn icon-only" title="清空当前对话并重置情绪">
@@ -726,7 +426,7 @@
         <h2 id="apiModalTitle">接入 DeepSeek API</h2>
         <button id="btnCloseApi" class="glass-btn icon-only" aria-label="关闭">✕</button>
       </div>
-      <p class="modal-desc">填入 API Key 后即可启用大模型极速情绪判定与自然陪伴回复；不填也可先用本地离线模式直接体验。</p>
+      <p id="apiModalDesc" class="modal-desc">填入 API Key 后即可启用大模型极速情绪判定与自然陪伴回复；不填也可先用本地离线模式直接体验。</p>
 
       <div class="field">
         <label for="inpApiKey">DeepSeek API Key</label>
@@ -858,6 +558,555 @@
       "有你陪我聊会儿真好，谢谢你呀"
     ];
 
+    const DEFAULT_TAXONOMY = {
+      version: "1.0",
+      default_cluster_id: "calm",
+      clusters: [
+        { id: "calm", label: "平静", description: "情绪平稳、日常陈述、简短礼貌回应或无明显情感倾向", examples: ["嗯好的", "刚吃完晚饭", "明天几点开会"], aliases: ["neutral", "peaceful", "平稳", "中性", "正常"], keywords: ["好的", "收到", "明白", "还行", "一般", "吃完了", "在干嘛", "知道了"], valence: 0.05, arousal: 0.25, color: "#64748b", emoji: "😌" },
+        { id: "joy", label: "愉悦", description: "开心、兴奋、有成就感、惊喜或轻松幽默", examples: ["太好了终于通过了！", "哈哈笑死我了", "今天超顺利"], aliases: ["happy", "excited", "delighted", "开心", "高兴", "兴奋", "惊喜"], keywords: ["开心", "高兴", "太好了", "太棒了", "哈哈", "顺利", "爽", "绝了", "nice", "好耶", "通过了", "赢了"], valence: 0.85, arousal: 0.75, color: "#f59e0b", emoji: "😄" },
+        { id: "affection", label: "亲昵依恋", description: "表达想念、撒娇、感谢陪伴、信任或温柔亲近", examples: ["有你真好", "好想你呀", "陪我聊会儿嘛"], aliases: ["warm", "love", "attached", "温暖", "想念", "依恋", "撒娇", "感动"], keywords: ["想你", "有你真好", "陪我", "喜欢你", "抱抱", "谢谢你", "爱你", "温柔", "晚安呀", "贴贴"], valence: 0.8, arousal: 0.45, color: "#ec4899", emoji: "🥰" },
+        { id: "anxious", label: "焦虑紧绷", description: "担心、紧张、害怕出错、催促或压力过大", examples: ["怎么办来不及了", "明天面试好紧张", "心里一直慌慌的"], aliases: ["nervous", "worried", "stressed", "焦虑", "紧张", "担心", "慌张"], keywords: ["焦虑", "紧张", "担心", "怎么办", "来不及", "慌", "害怕", "压力", "崩溃", "deadline", "ddl", "完蛋"], valence: -0.55, arousal: 0.8, color: "#8b5cf6", emoji: "😰" },
+        { id: "down", label: "低落委屈", description: "难过、失落、孤独、自我怀疑或感到委屈", examples: ["感觉自己什么都做不好", "有点想哭", "好像没人理解我"], aliases: ["sad", "depressed", "lonely", "upset", "难过", "失落", "委屈", "伤心", "沮丧"], keywords: ["难过", "伤心", "委屈", "想哭", "失落", "孤独", "孤单", "emo", "没用", "讨厌自己", "好惨", "心累"], valence: -0.75, arousal: 0.3, color: "#3b82f6", emoji: "😔" },
+        { id: "angry", label: "烦躁生气", description: "愤怒、不满、被冒犯、强烈吐槽或不耐烦", examples: ["气死我了凭什么这样", "真的受够了", "烦死了别催了"], aliases: ["mad", "frustrated", "annoyed", "愤怒", "生气", "烦躁", "不爽", "无语"], keywords: ["气死", "生气", "烦死", "受够", "凭什么", "离谱", "无语", "滚", "讨厌", "烂透", "破系统"], valence: -0.8, arousal: 0.85, color: "#ef4444", emoji: "😤" },
+        { id: "tired", label: "疲惫倦怠", description: "身体或精神疲惫、困倦、精力耗尽、麻木想躺平", examples: ["累死了不想动", "加班到麻木", "困得睁不开眼"], aliases: ["exhausted", "sleepy", "burnout", "累", "困", "疲惫", "倦怠", "躺平"], keywords: ["累死", "好累", "太累", "好困", "困死", "加班", "熬夜", "躺平", "麻木", "没电", "不想动", "撑不住"], valence: -0.35, arousal: 0.15, color: "#14b8a6", emoji: "🥱" },
+        { id: "confused", label: "困惑犹豫", description: "迷茫、纠结、不知所措或反复权衡拿不定主意", examples: ["我不知道该怎么选", "这到底是什么意思", "好纠结要不要去"], aliases: ["uncertain", "hesitant", "puzzled", "困惑", "迷茫", "纠结", "犹豫"], keywords: ["纠结", "迷茫", "不知道", "怎么选", "犹豫", "搞不懂", "困惑", "要不要", "到底"], valence: -0.15, arousal: 0.45, color: "#06b6d4", emoji: "🤔" }
+      ]
+    };
+
+    const TONE_HINTS = {
+      calm: "自然温和、轻松陪伴，顺着话题聊下去",
+      joy: "真心替对方开心，轻快活泼地接住喜悦与分享欲",
+      affection: "温柔回应亲近与信任，给予温暖笃定的陪伴感",
+      anxious: "先安抚情绪、放慢节奏，帮对方降低压迫感，不要说教",
+      down: "先温柔共情与接纳，不急着给大道理，让对方感到被理解",
+      angry: "先站在一起接住委屈与火气，不反驳不敷衍，帮对方顺气",
+      tired: "简短柔和、低负担陪伴，别追问太多，让对方可以放松喘口气",
+      confused: "陪对方一起温和理清思绪，最多轻抛1个小角度帮助聚焦"
+    };
+
+    const COMPANION_SYSTEM_BASE =
+      "你是 Momo，一个温柔、真实、细腻的轻量情绪陪伴伙伴。" +
+      "回复要自然口语化、简短有温度（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。" +
+      "你会根据系统提供的实时稳定情绪状态，柔和地调整共情方式与说话节奏。";
+
+    /**
+     * Built-in zero-dependency browser engine (mirrors companion-core Python logic 1:1).
+     * Automatically activated on mobile browsers, GitHub Pages, or standalone HTML files
+     * when no local Python server is present.
+     */
+    class BrowserCompanionEngine {
+      constructor() {
+        this.taxonomy = structuredClone(DEFAULT_TAXONOMY);
+        this.settings = {
+          provider: "auto",
+          base_url: "https://api.deepseek.com/v1",
+          model: "deepseekv4flash1017",
+          reply_model: "deepseekv4flash1017",
+          api_key: "",
+          ultra_fast: true,
+          use_json_mode: true
+        };
+        this.stabCfg = {
+          inertia: 0.55,
+          switch_margin: 0.12,
+          strong_override_confidence: 0.86,
+          low_confidence_threshold: 0.45,
+          confirm_turns: 2,
+          half_life_seconds: 600
+        };
+        this.chatHistory = [];
+        this.jsonModeRejected = false;
+        this.reset();
+      }
+
+      get effectiveProvider() {
+        if (this.settings.provider === "local") return "local";
+        if (this.settings.provider === "api") return "api";
+        return this.settings.api_key ? "api" : "local";
+      }
+
+      getById(id) {
+        return this.taxonomy.clusters.find(c => c.id === id) || this.taxonomy.clusters[0];
+      }
+
+      resolveId(raw) {
+        if (raw == null) return [null, "miss"];
+        const tok = String(raw).trim().toLowerCase();
+        if (!tok) return [null, "miss"];
+        for (const c of this.taxonomy.clusters) {
+          if (c.id.toLowerCase() === tok) return [c.id, "exact"];
+        }
+        for (let i = 0; i < this.taxonomy.clusters.length; i++) {
+          const c = this.taxonomy.clusters[i];
+          if (c.label.toLowerCase() === tok || String(i) === tok || (c.aliases || []).some(a => a.toLowerCase() === tok)) {
+            return [c.id, "alias"];
+          }
+        }
+        for (const c of this.taxonomy.clusters) {
+          const keys = [c.id, c.label, ...(c.aliases || [])].map(s => s.toLowerCase()).filter(s => s.length >= 2);
+          if (keys.some(k => tok.includes(k))) return [c.id, "substring"];
+        }
+        return [null, "miss"];
+      }
+
+      reset() {
+        const def = this.getById(this.taxonomy.default_cluster_id);
+        this.scores = {};
+        for (const c of this.taxonomy.clusters) this.scores[c.id] = 0;
+        this.scores[def.id] = 1;
+        this.activeId = def.id;
+        this.emaV = def.valence;
+        this.emaA = def.arousal;
+        this.pendingId = null;
+        this.pendingStreak = 0;
+        this.turnCount = 0;
+        this.lastTs = null;
+        this.chatHistory = [];
+      }
+
+      syncTaxonomy(nextTax) {
+        if (!nextTax || !Array.isArray(nextTax.clusters) || !nextTax.clusters.length) {
+          throw new Error("clusters 必须为非空数组");
+        }
+        const oldScores = { ...this.scores };
+        this.taxonomy = nextTax;
+        if (!this.taxonomy.clusters.some(c => c.id === this.taxonomy.default_cluster_id)) {
+          this.taxonomy.default_cluster_id = this.taxonomy.clusters[0].id;
+        }
+        const ns = {};
+        let total = 0;
+        for (const c of this.taxonomy.clusters) {
+          ns[c.id] = oldScores[c.id] || 0;
+          total += ns[c.id];
+        }
+        if (total <= 1e-9) {
+          ns[this.taxonomy.default_cluster_id] = 1;
+        } else {
+          for (const k of Object.keys(ns)) ns[k] /= total;
+        }
+        this.scores = ns;
+        if (!(this.activeId in ns)) {
+          this.activeId = Object.entries(ns).sort((a, b) => b[1] - a[1])[0][0];
+        }
+      }
+
+      buildSystemPrompt() {
+        const allowed = this.taxonomy.clusters.map(c => c.id).join(", ");
+        const schema = this.settings.ultra_fast
+          ? '{"c":"<id>","p":<0.00~1.00置信度>}'
+          : '{"c":"<id>","p":<0.00~1.00置信度>,"v":<-1.0~1.0效价>,"a":<0.0~1.0唤醒度>}';
+        const lines = this.taxonomy.clusters.map(c => {
+          const ex = (c.examples || []).length ? ` | 例:${c.examples.slice(0, 3).join("/")}` : "";
+          return `- ${c.id}(${c.label}): ${c.description}${ex}`;
+        }).join("\n");
+        return (
+          "你是极速情绪聚类判定器。你会看到完整的历史对话作为语境，但**只判定最后一条标注为【待判定最新消息】的用户发言**的情绪聚类。\n" +
+          "硬性规则:\n" +
+          `1. 仅输出单行合法JSON: ${schema}，严禁代码块、严禁解释或多余文字。\n` +
+          `2. c 必须严格为允许ID之一: [${allowed}]。\n` +
+          `3. 若最新消息极短/中性/仅回应词(如“嗯”“好”“哦”)，选默认聚类 "${this.taxonomy.default_cluster_id}" 且将 p 设为 0.30~0.50。\n` +
+          "4. 完整上文仅用于理解指代、反讽、伏笔与语境；最终判定目标严格限定为【待判定最新消息】这一段本身。\n" +
+          `情绪聚类表:\n${lines}`
+        );
+      }
+
+      endpoint() {
+        const base = this.settings.base_url.replace(/\/+$/, "");
+        return base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
+      }
+
+      parseOutput(rawText) {
+        const cleaned = String(rawText || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+        let obj = null;
+        try { obj = JSON.parse(cleaned); } catch {}
+        if (!obj) {
+          const m = cleaned.match(/\{[^{}]*\}/);
+          if (m) { try { obj = JSON.parse(m[0]); } catch {} }
+        }
+        const def = this.getById(this.taxonomy.default_cluster_id);
+        if (obj && typeof obj === "object") {
+          const lbl = obj.c ?? obj.cluster ?? obj.cluster_id ?? obj.emotion ?? obj.label;
+          const [cid, matchType] = this.resolveId(lbl);
+          const conf = Math.max(0, Math.min(1, Number(obj.p ?? obj.confidence ?? 0.72) || 0.72));
+          if (cid) {
+            const spec = this.getById(cid);
+            const v = obj.v !== undefined ? Math.max(-1, Math.min(1, Number(obj.v))) : +(def.valence * (1 - conf) + spec.valence * conf).toFixed(3);
+            const a = obj.a !== undefined ? Math.max(0, Math.min(1, Number(obj.a))) : +(def.arousal * (1 - conf) + spec.arousal * conf).toFixed(3);
+            return { cluster_id: cid, confidence: +conf.toFixed(3), valence: v, arousal: a, parse_status: matchType, raw_text: cleaned };
+          }
+        }
+        const [cid, matchType] = this.resolveId(cleaned);
+        if (cid) {
+          const spec = this.getById(cid);
+          return { cluster_id: cid, confidence: 0.65, valence: spec.valence, arousal: spec.arousal, parse_status: matchType, raw_text: cleaned };
+        }
+        return { cluster_id: def.id, confidence: 0.35, valence: def.valence, arousal: def.arousal, parse_status: "fallback", raw_text: cleaned };
+      }
+
+      heuristicJudge(text) {
+        const norm = text.trim().toLowerCase();
+        const stripped = norm.replace(/^[。.!！?？~～,，\s]+|[。.!！?？~～,，\s]+$/g, "");
+        const backchannels = new Set(["嗯", "嗯嗯", "哦", "哦哦", "好", "好的", "行", "行吧", "ok", "okay", "收到", "知道了", "嗯哼"]);
+        const def = this.getById(this.taxonomy.default_cluster_id);
+        if (!stripped || backchannels.has(stripped)) {
+          return { cluster_id: def.id, confidence: 0.36, valence: def.valence, arousal: def.arousal, parse_status: "fastpath", raw_text: '{"fastpath":"trivial"}' };
+        }
+        let best = def, bestScore = 0;
+        for (const c of this.taxonomy.clusters) {
+          let sc = 0;
+          for (const kw of (c.keywords || [])) { if (kw && norm.includes(kw.toLowerCase())) sc += 2.2 + Math.min(kw.length, 4) * 0.25; }
+          for (const al of (c.aliases || [])) { if (al.length >= 2 && norm.includes(al.toLowerCase())) sc += 1.6; }
+          if (norm.includes(c.label.toLowerCase())) sc += 1.8;
+          if (c.id === def.id && sc > 0) sc *= 0.65;
+          if (sc > bestScore) { bestScore = sc; best = c; }
+        }
+        let conf = 0.42;
+        if (bestScore > 0) {
+          const boost = ["太", "超", "真", "好", "死了", "！", "!"].some(t => text.includes(t)) ? 0.08 : 0;
+          conf = Math.min(0.96, 0.58 + bestScore * 0.09 + boost);
+        } else if (text.includes("？") || text.includes("?")) {
+          const [cid] = this.resolveId("confused");
+          if (cid) { best = this.getById(cid); conf = 0.56; }
+        }
+        const v = +(def.valence * (1 - conf) + best.valence * conf).toFixed(3);
+        const a = +(def.arousal * (1 - conf) + best.arousal * conf).toFixed(3);
+        return { cluster_id: best.id, confidence: +conf.toFixed(3), valence: v, arousal: a, parse_status: "heuristic", raw_text: JSON.stringify({ c: best.id, p: +conf.toFixed(3) }) };
+      }
+
+      stabilize(raw) {
+        const now = performance.now() / 1000;
+        const prev = this.activeId;
+        const cfg = this.stabCfg;
+        const cid = (raw.cluster_id in this.scores) ? raw.cluster_id : this.taxonomy.default_cluster_id;
+
+        const normScores = () => {
+          const sum = Object.values(this.scores).reduce((s, v) => s + v, 0);
+          if (sum <= 1e-9) { this.scores[this.taxonomy.default_cluster_id] = 1; return; }
+          for (const k of Object.keys(this.scores)) this.scores[k] /= sum;
+        };
+
+        if (this.turnCount === 0) {
+          this.turnCount = 1; this.lastTs = now;
+          let switched = false, reason = "initial_low_conf";
+          if (raw.confidence >= cfg.low_confidence_threshold) {
+            for (const k of Object.keys(this.scores)) this.scores[k] = 0;
+            this.scores[cid] = Math.max(0.65, raw.confidence);
+            const rem = Math.max(0, 1 - this.scores[cid]);
+            if (rem > 0 && cid !== this.taxonomy.default_cluster_id) this.scores[this.taxonomy.default_cluster_id] = rem;
+            else this.scores[cid] = 1;
+            normScores();
+            this.activeId = cid; this.emaV = raw.valence; this.emaA = raw.arousal;
+            switched = cid !== prev;
+            reason = switched ? "initial_turn" : "initial_default";
+          }
+          return this.makeMoodSnapshot(prev, switched, reason);
+        }
+
+        const dt = this.lastTs ? Math.max(0, now - this.lastTs) : 0;
+        this.lastTs = now;
+        this.turnCount += 1;
+        const effInertia = cfg.inertia * Math.pow(0.5, dt / cfg.half_life_seconds);
+        const isStrong = raw.confidence >= cfg.strong_override_confidence && cid !== prev && cid !== this.taxonomy.default_cluster_id;
+        const isLow = raw.confidence < cfg.low_confidence_threshold;
+
+        let w = (1 - effInertia) * Math.max(0.15, raw.confidence);
+        if (isLow) w *= 0.4;
+        else if (isStrong) w = Math.max(w, 0.68);
+        w = Math.max(0.04, Math.min(0.92, w));
+
+        for (const k of Object.keys(this.scores)) this.scores[k] *= (1 - w);
+        this.scores[cid] += w;
+        normScores();
+
+        const vaW = isLow ? w * 0.5 : w;
+        this.emaV = (1 - vaW) * this.emaV + vaW * raw.valence;
+        this.emaA = (1 - vaW) * this.emaA + vaW * raw.arousal;
+
+        let switched = false, reason = "hold_inertia";
+        if (cid === prev) {
+          this.pendingId = null; this.pendingStreak = 0; reason = "reinforced";
+        } else if (isStrong) {
+          this.activeId = cid; this.pendingId = null; this.pendingStreak = 0; switched = true; reason = "strong_override";
+        } else if (isLow) {
+          reason = "hold_low_conf";
+        } else {
+          if (this.pendingId === cid) this.pendingStreak += 1;
+          else { this.pendingId = cid; this.pendingStreak = 1; }
+          const topCid = Object.entries(this.scores).sort((a, b) => b[1] - a[1])[0][0];
+          const margin = this.scores[topCid] - this.scores[prev];
+          if (topCid !== prev && margin >= cfg.switch_margin) {
+            this.activeId = topCid; this.pendingId = null; this.pendingStreak = 0; switched = true; reason = "score_margin";
+          } else if (this.pendingStreak >= cfg.confirm_turns && raw.confidence >= 0.55) {
+            this.activeId = cid;
+            if (this.scores[cid] <= this.scores[prev]) { this.scores[cid] = this.scores[prev] + 0.08; normScores(); }
+            this.pendingId = null; this.pendingStreak = 0; switched = true; reason = "confirmed_shift";
+          }
+        }
+        return this.makeMoodSnapshot(prev, switched, reason);
+      }
+
+      makeMoodSnapshot(prev = this.activeId, switched = false, reason = "snapshot") {
+        const rounded = {};
+        for (const [k, v] of Object.entries(this.scores)) rounded[k] = +v.toFixed(4);
+        return {
+          cluster_id: this.activeId,
+          previous_cluster_id: prev,
+          switched,
+          switch_reason: reason,
+          scores: rounded,
+          ema_valence: +this.emaV.toFixed(3),
+          ema_arousal: +this.emaA.toFixed(3),
+          pending_cluster_id: this.pendingId,
+          pending_streak: this.pendingStreak,
+          turn_count: this.turnCount
+        };
+      }
+
+      statePayload() {
+        const isApi = this.effectiveProvider === "api" && !!this.settings.api_key;
+        return {
+          provider: isApi ? "api(browser-direct)" : "local_heuristic(browser)",
+          model: isApi ? this.settings.model : "local-heuristic-v1",
+          reply_model: this.settings.reply_model || this.settings.model,
+          prompt_hash: "browser",
+          system_prompt: this.buildSystemPrompt(),
+          settings: {
+            provider: this.settings.provider,
+            effective_provider: this.effectiveProvider,
+            base_url: this.settings.base_url,
+            model: this.settings.model,
+            reply_model: this.settings.reply_model || this.settings.model,
+            has_api_key: !!this.settings.api_key,
+            ultra_fast: this.settings.ultra_fast,
+            use_json_mode: this.settings.use_json_mode
+          },
+          stabilizer_config: { ...this.stabCfg },
+          mood_state: this.makeMoodSnapshot(),
+          taxonomy: this.taxonomy
+        };
+      }
+
+      async callLlmClassify(text, history) {
+        const t0 = performance.now();
+        const moodHint = this.turnCount > 0 ? `(当前稳定状态:${this.activeId}) ` : "";
+        const messages = [
+          { role: "system", content: this.buildSystemPrompt() },
+          ...history,
+          { role: "user", content: `【待判定最新消息】${moodHint}\n${text}` }
+        ];
+        const buildBody = (jsonMode) => {
+          const b = {
+            model: this.settings.model,
+            temperature: 0,
+            top_p: 1,
+            max_tokens: this.settings.ultra_fast ? 24 : 48,
+            stream: false,
+            messages
+          };
+          if (jsonMode) b.response_format = { type: "json_object" };
+          return JSON.stringify(b);
+        };
+        const headers = {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${this.settings.api_key}`
+        };
+        let useJson = this.settings.use_json_mode && !this.jsonModeRejected;
+        let resp = await fetch(this.endpoint(), { method: "POST", headers, body: buildBody(useJson) });
+        if (resp.status === 400 && useJson) {
+          const txt = await resp.text();
+          if (txt.toLowerCase().includes("response_format")) {
+            this.jsonModeRejected = true;
+            resp = await fetch(this.endpoint(), { method: "POST", headers, body: buildBody(false) });
+          } else {
+            throw new Error(`HTTP 400: ${txt.slice(0, 180)}`);
+          }
+        }
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 180)}`);
+        const data = await resp.json();
+        const content = data?.choices?.[0]?.message?.content || "";
+        const u = data?.usage || {};
+        return {
+          raw: this.parseOutput(content),
+          llm_ms: +(performance.now() - t0).toFixed(2),
+          usage: {
+            prompt_tokens: u.prompt_tokens || 0,
+            completion_tokens: u.completion_tokens || 0,
+            total_tokens: u.total_tokens || 0,
+            cached_tokens: u.prompt_cache_hit_tokens || u.prompt_tokens_details?.cached_tokens || 0
+          }
+        };
+      }
+
+      async warmup() {
+        if (this.effectiveProvider !== "api" || !this.settings.api_key) {
+          return { ok: true, provider: "local_heuristic(browser)", latency_ms: 0.1 };
+        }
+        const r = await this.callLlmClassify("嗯", []);
+        return { ok: true, provider: "api(browser-direct)", latency_ms: r.llm_ms, cached_tokens: r.usage.cached_tokens };
+      }
+
+      async classify(text, { bypassFastPath = false } = {}) {
+        const t0 = performance.now();
+        const cleaned = text.trim();
+        let raw = null, llm_ms = 0, fast_path = false, error = null;
+        let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, cached_tokens: 0 };
+
+        const h = this.heuristicJudge(cleaned);
+        if (!bypassFastPath && h.parse_status === "fastpath") {
+          raw = h; fast_path = true;
+        } else if (this.effectiveProvider === "api" && this.settings.api_key) {
+          try {
+            const out = await this.callLlmClassify(cleaned, this.chatHistory);
+            raw = out.raw; llm_ms = out.llm_ms; usage = out.usage;
+          } catch (err) {
+            error = err.message;
+            raw = h;
+          }
+        } else {
+          raw = h;
+        }
+
+        const stable = this.stabilize(raw);
+        const rawSpec = this.getById(raw.cluster_id);
+        const stableSpec = this.getById(stable.cluster_id);
+        const tone = TONE_HINTS[stableSpec.id] || "保持自然真诚、细腻共情的陪伴语气";
+        const mood_directive = `[实时稳定情绪: ${stableSpec.label}(${stableSpec.id}) · ${stable.switched ? "刚切换" : "持续稳定"}(${stable.switch_reason}) | 效价:${stable.ema_valence >= 0 ? "+" : ""}${stable.ema_valence.toFixed(2)} 唤醒:${stable.ema_arousal.toFixed(2)} | 建议语气: ${tone}]`;
+
+        return {
+          text: cleaned,
+          provider: (this.effectiveProvider === "api" && !error) ? "api(browser-direct)" : "local_heuristic(browser)",
+          model: (this.effectiveProvider === "api" && !error) ? this.settings.model : "local-heuristic-v1",
+          raw,
+          stable,
+          timing: { total_ms: +(performance.now() - t0).toFixed(2), llm_ms, parse_ms: 0.1, stabilize_ms: 0.1, cache_hit: false, fast_path },
+          usage,
+          raw_cluster: rawSpec,
+          stable_cluster: stableSpec,
+          mood_directive,
+          error
+        };
+      }
+
+      localReply(text, em) {
+        const map = {
+          anxious: ["先深呼吸一下，我在呢。别一个人硬扛着慌，要不要把最让你担心的那件小事拆成第一步？", "听得出你现在心里绷得很紧。慢慢来，先把节奏放慢一点，有什么想吐槽的都可以跟我说。"],
+          joy: ["太好啦！！听到这个消息我都跟着开心起来了，快多跟我讲讲细节呀～", "好棒呀！这种顺顺利利的感觉真让人心情发光，值得好好奖励一下自己！"],
+          affection: ["听到你这么说心里暖暖的，我一直都在这里陪着你呀。", "贴贴～随时想找人聊聊天、发发呆，我都在呢。"],
+          down: ["抱抱你，现在心里一定有点沉沉的吧。不想勉强开心也没关系，我就在这儿安静听你说。", "委屈和低落的时候不用急着振作起来，先允许自己难过一会儿，我陪着你。"],
+          angry: ["换作谁遇到这种事都会火大吧！别憋着，想怎么吐槽都行，我站你这边听你出气。", "确实太让人烦躁了……先顺顺气，别让不值得的事一直消耗你的心情。"],
+          tired: ["辛苦啦，能撑到现在已经很不容易了。现在什么都先放一放，舒舒服服歇一会儿吧。", "听起来整个人都没电了呢，不用强打精神回复我很多，想躺平发呆我陪你一起。"],
+          confused: ["拿不定主意的时候确实容易越想越乱。要不要把最纠结的两个选项摆出来，我陪你慢慢看？", "迷茫一下很正常呀，不用逼自己立刻有答案，我们可以一点点把思绪理清。"],
+          calm: ["嗯嗯，我在听呢～今天过得怎么样，有没有什么想随口聊聊的小事？", "挺平和的节奏呢，随时想到什么都可以跟我说呀。"]
+        };
+        const pool = map[em.stable.cluster_id] || map.calm;
+        if (text.trim().length <= 3 && !em.stable.switched && em.stable.cluster_id !== "calm") {
+          return `嗯呢，我感受得到你心里还有点「${em.stable_cluster.label}」的余温。不用勉强说很多，我一直在这儿陪你。`;
+        }
+        return pool[em.stable.turn_count % pool.length];
+      }
+
+      async streamChat(text, { onEmotion, onDelta, onDone }) {
+        const em = await this.classify(text);
+        onEmotion(em);
+
+        let replyText = "";
+        let replyError = null;
+        if (this.effectiveProvider === "api" && this.settings.api_key) {
+          try {
+            const messages = [
+              { role: "system", content: COMPANION_SYSTEM_BASE },
+              ...this.chatHistory,
+              { role: "user", content: `${text}\n\n${em.mood_directive}` }
+            ];
+            const resp = await fetch(this.endpoint(), {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "text/event-stream",
+                "Authorization": `Bearer ${this.settings.api_key}`
+              },
+              body: JSON.stringify({
+                model: this.settings.reply_model || this.settings.model,
+                messages,
+                temperature: 0.75,
+                max_tokens: 280,
+                stream: true
+              })
+            });
+            if (!resp.ok) throw new Error(`Chat HTTP ${resp.status}`);
+            const reader = resp.body.getReader();
+            const dec = new TextDecoder("utf-8");
+            let buf = "";
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buf += dec.decode(value, { stream: true });
+              let nl;
+              while ((nl = buf.indexOf("\n")) !== -1) {
+                const line = buf.slice(0, nl).trim();
+                buf = buf.slice(nl + 1);
+                if (!line.startsWith("data:")) continue;
+                const d = line.slice(5).trim();
+                if (d === "[DONE]") continue;
+                try {
+                  const tok = JSON.parse(d)?.choices?.[0]?.delta?.content;
+                  if (tok) { replyText += tok; onDelta(tok); }
+                } catch {}
+              }
+            }
+          } catch (err) {
+            replyError = err.message;
+          }
+        }
+
+        if (!replyText) {
+          const fb = this.localReply(text, em);
+          for (let i = 0; i < fb.length; i += 3) {
+            const piece = fb.slice(i, i + 3);
+            replyText += piece;
+            onDelta(piece);
+            await new Promise(r => setTimeout(r, 18));
+          }
+        }
+
+        this.chatHistory.push({ role: "user", content: text }, { role: "assistant", content: replyText });
+        if (this.chatHistory.length > 60) this.chatHistory = this.chatHistory.slice(-60);
+        onDone({ reply: replyText, reply_error: replyError });
+      }
+
+      async benchmark() {
+        const probe = new BrowserCompanionEngine();
+        probe.taxonomy = structuredClone(this.taxonomy);
+        probe.settings = { ...this.settings };
+        probe.stabCfg = { ...this.stabCfg };
+        probe.reset();
+        const lats = [];
+        const labels = [];
+        for (let i = 0; i < 3; i++) {
+          probe.reset();
+          const r = await probe.classify("明天就要面试了，好紧张怕发挥不好", { bypassFastPath: true });
+          lats.push(r.timing.total_ms);
+          labels.push(r.raw.cluster_id);
+        }
+        lats.sort((a, b) => a - b);
+        const counts = {};
+        for (const l of labels) counts[l] = (counts[l] || 0) + 1;
+        const topCount = Math.max(...Object.values(counts));
+        return {
+          model: probe.statePayload().model,
+          summary: {
+            avg_ms: +(lats.reduce((a, b) => a + b, 0) / lats.length).toFixed(1),
+            p50_ms: +lats[Math.floor(lats.length / 2)].toFixed(1),
+            p95_ms: +lats[lats.length - 1].toFixed(1),
+            consistency_rate: topCount / labels.length,
+            repeat_labels: labels
+          }
+        };
+      }
+    }
+
+    const browserEngine = new BrowserCompanionEngine();
+    let useBackend = false;
     let appState = null;
     let isSending = false;
 
@@ -866,7 +1115,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
     }
 
     function escapeHtml(s) {
@@ -874,32 +1123,26 @@
     }
 
     async function apiJson(url, opts = {}) {
-      const resp = await fetch(url, {
-        headers: { "Content-Type": "application/json" },
-        ...opts
-      });
+      const resp = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
       return data;
     }
 
-    function hexToSoftRgba(hex, alpha = 0.42) {
+    function hexToSoftRgba(hex, alpha = 0.34) {
       const h = (hex || "#f47fa6").replace("#", "");
       if (h.length !== 6) return `rgba(255, 192, 214, ${alpha})`;
-      const r = parseInt(h.slice(0, 2), 16);
-      const g = parseInt(h.slice(2, 4), 16);
-      const b = parseInt(h.slice(4, 6), 16);
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      return `rgba(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}, ${alpha})`;
     }
 
     function syncUIState(state) {
       appState = state;
       const isApi = state.provider.startsWith("api");
-      const dot = document.getElementById("apiDot");
-      dot.className = "status-dot" + (isApi ? " connected" : "");
+      document.getElementById("apiDot").className = "status-dot" + (isApi ? " connected" : "");
+      const modeTag = useBackend ? "" : " · 纯浏览器直连";
       document.getElementById("statusSubtitle").textContent = isApi
-        ? `DeepSeek 已连接 · ${state.model}`
-        : "离线轻量体验中 · 点击右上角可接入 DeepSeek API";
+        ? `DeepSeek 已连接 · ${state.model}${modeTag}`
+        : `离线轻量体验中${modeTag} · 点右上角可接 DeepSeek API`;
 
       document.getElementById("inpBaseUrl").value = state.settings.base_url;
       document.getElementById("inpEmotionModel").value = state.settings.model;
@@ -936,8 +1179,6 @@
         `聚类 ID: <code>${escapeHtml(active.id)}</code><br/>待切换趋势: ${escapeHtml(pendingTxt)}`;
       document.getElementById("vaCoords").textContent =
         `V:${mood.ema_valence >= 0 ? "+" : ""}${mood.ema_valence.toFixed(2)} A:${mood.ema_arousal.toFixed(2)}`;
-
-      // Subtle ambient orb mood tint
       document.documentElement.style.setProperty("--mood-tint", hexToSoftRgba(active.color, 0.32));
 
       const sx = Math.max(-88, Math.min(88, mood.ema_valence * 88));
@@ -950,9 +1191,8 @@
       if (raw) {
         const rx = Math.max(-88, Math.min(88, raw.valence * 88));
         const ry = Math.max(-88, Math.min(88, (0.5 - raw.arousal) * 176));
-        const dotRaw = document.getElementById("dotRaw");
-        dotRaw.setAttribute("cx", rx.toFixed(1));
-        dotRaw.setAttribute("cy", ry.toFixed(1));
+        document.getElementById("dotRaw").setAttribute("cx", rx.toFixed(1));
+        document.getElementById("dotRaw").setAttribute("cy", ry.toFixed(1));
       }
 
       const entries = Object.entries(mood.scores).sort((a, b) => b[1] - a[1]);
@@ -980,7 +1220,7 @@
       const row = document.createElement("div");
       row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">嗨，我是 Momo 🌸<br/>你可以像平时聊天一样跟我说任何事，我会在回复前即时感知你的情绪变化并温柔接住你。想直接测试 DeepSeek 模型，点右上角「DeepSeek API」放一下 Key 就好。</div>
+        <div class="bubble">嗨，我是 Momo 🌸<br/>你可以像平时聊天一样跟我说任何事，我会在回复前即时感知你的情绪变化并温柔接住你。想直接实测 DeepSeek，点右上角「DeepSeek API」贴一下 Key 就好。</div>
         <div class="starter-wrap" id="starterWrap">
           ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
         </div>
@@ -994,7 +1234,6 @@
     function appendUserTurn(text) {
       const starters = document.getElementById("starterWrap");
       if (starters) starters.remove();
-
       const feed = document.getElementById("chatFeed");
       const row = document.createElement("div");
       row.className = "msg-row user";
@@ -1021,7 +1260,6 @@
       if (em.timing.fast_path) flags.push("fast-path");
       if (em.timing.cache_hit) flags.push("cache");
       if (em.usage.cached_tokens > 0) flags.push(`KV:${em.usage.cached_tokens}`);
-
       refs.pill.innerHTML = `
         <span>${em.stable_cluster.emoji}</span>
         <strong style="color:${em.stable_cluster.color}">${escapeHtml(em.stable_cluster.label)}</strong>
@@ -1058,51 +1296,42 @@
       let replyText = "";
 
       try {
-        const resp = await fetch("/api/chat/stream", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text })
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let buffer = "";
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-
-          let sep;
-          while ((sep = buffer.indexOf("\n\n")) !== -1) {
-            const block = buffer.slice(0, sep);
-            buffer = buffer.slice(sep + 2);
-            let evName = "message";
-            let dataStr = "";
-            for (const line of block.split("\n")) {
-              if (line.startsWith("event:")) evName = line.slice(6).trim();
-              else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
-            }
-            if (!dataStr) continue;
-            const payload = JSON.parse(dataStr);
-
-            if (evName === "emotion") {
-              fillEmotionPill(emotionRefs, payload);
-              renderMood(payload.stable, payload.raw);
-              scrollFeed();
-            } else if (evName === "delta") {
-              replyText += payload.token || "";
-              replyBubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`;
-              scrollFeed();
-            } else if (evName === "done") {
-              replyBubble.textContent = payload.reply || replyText;
-              if (payload.reply_error) {
-                toast("回复接口异常，已降级为本地陪伴回复");
+        if (useBackend) {
+          const resp = await fetch("/api/chat/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            let sep;
+            while ((sep = buffer.indexOf("\n\n")) !== -1) {
+              const block = buffer.slice(0, sep);
+              buffer = buffer.slice(sep + 2);
+              let evName = "message", dataStr = "";
+              for (const line of block.split("\n")) {
+                if (line.startsWith("event:")) evName = line.slice(6).trim();
+                else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
               }
-              scrollFeed();
+              if (!dataStr) continue;
+              const payload = JSON.parse(dataStr);
+              if (evName === "emotion") { fillEmotionPill(emotionRefs, payload); renderMood(payload.stable, payload.raw); scrollFeed(); }
+              else if (evName === "delta") { replyText += payload.token || ""; replyBubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`; scrollFeed(); }
+              else if (evName === "done") { replyBubble.textContent = payload.reply || replyText; if (payload.reply_error) toast("回复接口异常，已降级本地回复"); scrollFeed(); }
             }
           }
+        } else {
+          await browserEngine.streamChat(text, {
+            onEmotion: em => { fillEmotionPill(emotionRefs, em); renderMood(em.stable, em.raw); scrollFeed(); },
+            onDelta: tok => { replyText += tok; replyBubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`; scrollFeed(); },
+            onDone: info => { replyBubble.textContent = info.reply || replyText; if (info.reply_error) toast("回复接口异常，已降级本地回复"); scrollFeed(); }
+          });
         }
         if (replyBubble.querySelector(".typing-caret")) {
           replyBubble.textContent = replyText || "我在听呢～";
@@ -1117,7 +1346,21 @@
       }
     }
 
-    // Composer input handling
+    async function applyConfigPatch(patch) {
+      if (useBackend) {
+        return await apiJson("/api/config", { method: "PUT", body: JSON.stringify(patch) });
+      }
+      if (patch.clear_api_key) browserEngine.settings.api_key = "";
+      if (patch.provider) browserEngine.settings.provider = patch.provider;
+      if (patch.base_url) browserEngine.settings.base_url = patch.base_url;
+      if (patch.model) browserEngine.settings.model = patch.model;
+      if (patch.reply_model !== undefined) browserEngine.settings.reply_model = patch.reply_model;
+      if (patch.api_key) browserEngine.settings.api_key = patch.api_key;
+      if (patch.ultra_fast !== undefined) browserEngine.settings.ultra_fast = patch.ultra_fast;
+      if (patch.stabilizer) Object.assign(browserEngine.stabCfg, patch.stabilizer);
+      return browserEngine.statePayload();
+    }
+
     const chatInput = document.getElementById("chatInput");
     function resizeInput() {
       chatInput.style.height = "auto";
@@ -1140,10 +1383,8 @@
       sendMessage(val);
     });
 
-    // Modals & Drawer controls
     const apiOverlay = document.getElementById("apiOverlay");
     const drawerOverlay = document.getElementById("drawerOverlay");
-
     document.getElementById("btnApiModal").addEventListener("click", () => apiOverlay.classList.add("open"));
     document.getElementById("btnCloseApi").addEventListener("click", () => apiOverlay.classList.remove("open"));
     apiOverlay.addEventListener("click", e => { if (e.target === apiOverlay) apiOverlay.classList.remove("open"); });
@@ -1175,33 +1416,22 @@
       btn.disabled = true;
       btn.textContent = "连接测试中...";
       try {
-        const patch = {
-          provider: "api",
-          base_url: baseUrl,
-          model,
-          reply_model: replyModel,
-          ultra_fast: ultraFast
-        };
+        const patch = { provider: "api", base_url: baseUrl, model, reply_model: replyModel, ultra_fast: ultraFast };
         if (apiKey) patch.api_key = apiKey;
-
-        const st = await apiJson("/api/config", { method: "PUT", body: JSON.stringify(patch) });
-        const warm = await apiJson("/api/warmup", { method: "POST" });
+        const st = await applyConfigPatch(patch);
+        const warm = useBackend ? await apiJson("/api/warmup", { method: "POST" }) : await browserEngine.warmup();
         syncUIState(st);
 
         if (document.getElementById("chkRemember").checked) {
           const saved = { baseUrl, model, replyModel, ultraFast };
           if (apiKey) saved.apiKey = apiKey;
           else {
-            try {
-              const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-              if (prev.apiKey) saved.apiKey = prev.apiKey;
-            } catch {}
+            try { const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); if (prev.apiKey) saved.apiKey = prev.apiKey; } catch {}
           }
           localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
         } else {
           localStorage.removeItem(STORAGE_KEY);
         }
-
         apiOverlay.classList.remove("open");
         toast(`DeepSeek 连接成功 · 预热耗时 ${warm.latency_ms}ms`);
       } catch (err) {
@@ -1214,10 +1444,7 @@
 
     document.getElementById("btnUseLocal").addEventListener("click", async () => {
       try {
-        const st = await apiJson("/api/config", {
-          method: "PUT",
-          body: JSON.stringify({ provider: "local", clear_api_key: true })
-        });
+        const st = await applyConfigPatch({ provider: "local", clear_api_key: true });
         localStorage.removeItem(STORAGE_KEY);
         document.getElementById("inpApiKey").value = "";
         syncUIState(st);
@@ -1229,13 +1456,18 @@
     });
 
     document.getElementById("btnReset").addEventListener("click", async () => {
-      const data = await apiJson("/api/reset", { method: "POST" });
-      renderWelcome();
-      renderMood(data.mood_state, null);
+      if (useBackend) {
+        const data = await apiJson("/api/reset", { method: "POST" });
+        renderWelcome();
+        renderMood(data.mood_state, null);
+      } else {
+        browserEngine.reset();
+        renderWelcome();
+        renderMood(browserEngine.makeMoodSnapshot(), null);
+      }
       toast("已开启一段新对话");
     });
 
-    // Live stabilizer sliders
     let sliderTimer = null;
     function syncSliders() {
       const inertia = parseFloat(document.getElementById("rngInertia").value);
@@ -1244,34 +1476,25 @@
       document.getElementById("valInertia").textContent = inertia.toFixed(2);
       document.getElementById("valMargin").textContent = margin.toFixed(2);
       document.getElementById("valStrong").textContent = strong.toFixed(2);
-
       clearTimeout(sliderTimer);
       sliderTimer = setTimeout(async () => {
         try {
-          const st = await apiJson("/api/config", {
-            method: "PUT",
-            body: JSON.stringify({
-              stabilizer: { inertia, switch_margin: margin, strong_override_confidence: strong }
-            })
-          });
-          appState = st;
-        } catch (err) {
-          toast("惯性参数保存失败: " + err.message);
-        }
-      }, 160);
+          appState = await applyConfigPatch({ stabilizer: { inertia, switch_margin: margin, strong_override_confidence: strong } });
+        } catch (err) { toast("惯性参数保存失败: " + err.message); }
+      }, 150);
     }
-    ["rngInertia", "rngMargin", "rngStrong"].forEach(id => {
-      document.getElementById(id).addEventListener("input", syncSliders);
-    });
+    ["rngInertia", "rngMargin", "rngStrong"].forEach(id => document.getElementById(id).addEventListener("input", syncSliders));
 
     document.getElementById("btnRunBench").addEventListener("click", async () => {
       const btn = document.getElementById("btnRunBench");
       const box = document.getElementById("benchBox");
       btn.disabled = true;
       box.style.display = "block";
-      box.textContent = "正在运行多轮防抖与重复一致性测速...";
+      box.textContent = "正在运行防抖与重复一致性测速...";
       try {
-        const rep = await apiJson("/api/benchmark", { method: "POST", body: JSON.stringify({ repeat_count: 3 }) });
+        const rep = useBackend
+          ? await apiJson("/api/benchmark", { method: "POST", body: JSON.stringify({ repeat_count: 3 }) })
+          : await browserEngine.benchmark();
         const s = rep.summary;
         box.innerHTML =
           `模型: ${escapeHtml(rep.model)}<br/>` +
@@ -1287,7 +1510,13 @@
     document.getElementById("btnApplyClusters").addEventListener("click", async () => {
       try {
         const parsed = JSON.parse(document.getElementById("clustersEditor").value);
-        const st = await apiJson("/api/clusters", { method: "PUT", body: JSON.stringify(parsed) });
+        let st;
+        if (useBackend) {
+          st = await apiJson("/api/clusters", { method: "PUT", body: JSON.stringify(parsed) });
+        } else {
+          browserEngine.syncTaxonomy(parsed);
+          st = browserEngine.statePayload();
+        }
         syncUIState(st);
         toast(`已热更新 ${st.taxonomy.clusters.length} 个情绪聚类`);
       } catch (err) {
@@ -1296,41 +1525,63 @@
     });
 
     document.getElementById("btnResetClusters").addEventListener("click", async () => {
-      const st = await apiJson("/api/clusters/reset", { method: "POST" });
+      let st;
+      if (useBackend) {
+        st = await apiJson("/api/clusters/reset", { method: "POST" });
+      } else {
+        browserEngine.taxonomy = structuredClone(DEFAULT_TAXONOMY);
+        browserEngine.reset();
+        st = browserEngine.statePayload();
+      }
       syncUIState(st);
       renderWelcome();
       toast("已恢复默认情绪聚类表");
     });
 
-    // Auto-hydrate saved DeepSeek config from browser localStorage on startup
     async function boot() {
       renderWelcome();
-      try {
-        let st = await apiJson("/api/state");
-        const rawSaved = localStorage.getItem(STORAGE_KEY);
-        if (rawSaved && !st.settings.has_api_key) {
-          try {
-            const saved = JSON.parse(rawSaved);
-            if (saved.apiKey) {
-              document.getElementById("inpApiKey").value = saved.apiKey;
-              st = await apiJson("/api/config", {
-                method: "PUT",
-                body: JSON.stringify({
-                  provider: "api",
-                  api_key: saved.apiKey,
-                  base_url: saved.baseUrl || st.settings.base_url,
-                  model: saved.model || st.settings.model,
-                  reply_model: saved.replyModel || saved.model || st.settings.model,
-                  ultra_fast: saved.ultraFast !== false
-                })
-              });
-            }
-          } catch {}
+      // Auto-detect whether Python backend is running; otherwise run pure browser mode (zero-install mobile/web!)
+      let st = null;
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 1200);
+          const resp = await fetch("/api/state", { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (resp.ok && (resp.headers.get("content-type") || "").includes("application/json")) {
+            st = await resp.json();
+            useBackend = true;
+          }
+        } catch {
+          useBackend = false;
         }
-        syncUIState(st);
-      } catch (err) {
-        toast("初始化失败: " + err.message);
       }
+
+      if (!useBackend) {
+        st = browserEngine.statePayload();
+        document.getElementById("apiModalDesc").textContent =
+          "当前为纯浏览器零依赖模式（手机/电脑直接打开即可用）：Key 仅保存在你的本机浏览器并直连 API，不经过任何第三方服务器。";
+      }
+
+      // Auto-hydrate saved DeepSeek key from browser localStorage
+      const rawSaved = localStorage.getItem(STORAGE_KEY);
+      if (rawSaved && !st.settings.has_api_key) {
+        try {
+          const saved = JSON.parse(rawSaved);
+          if (saved.apiKey) {
+            document.getElementById("inpApiKey").value = saved.apiKey;
+            st = await applyConfigPatch({
+              provider: "api",
+              api_key: saved.apiKey,
+              base_url: saved.baseUrl || st.settings.base_url,
+              model: saved.model || st.settings.model,
+              reply_model: saved.replyModel || saved.model || st.settings.model,
+              ultra_fast: saved.ultraFast !== false
+            });
+          }
+        } catch {}
+      }
+      syncUIState(st);
     }
     boot();
   </script>

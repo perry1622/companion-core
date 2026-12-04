@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turnkey launcher for companion-core Momo Emotion Companion (Release v0.1.0)."""
+"""Zero-dependency turnkey launcher for companion-core Momo Emotion Companion."""
 
 from __future__ import annotations
 
@@ -32,33 +32,36 @@ def _find_free_port(host: str, preferred: int) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Launch companion-core Momo Companion Chat")
+    parser = argparse.ArgumentParser(description="Launch companion-core Momo Companion Chat (zero-dependency)")
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="Preferred port (default: 8000)")
     parser.add_argument("--no-browser", action="store_true", help="Do not auto-open the web browser")
+    parser.add_argument("--stdlib", action="store_true", help="Force pure Python stdlib server")
     args = parser.parse_args()
 
-    try:
-        import uvicorn
-    except ImportError:
-        print("缺少运行依赖 (fastapi / uvicorn)，请先执行：")
-        print("  python3 -m pip install fastapi uvicorn")
-        sys.exit(1)
-
-    from server import app  # noqa: E402
+    use_fastapi = False
+    if not args.stdlib:
+        try:
+            import fastapi  # noqa: F401
+            import uvicorn  # noqa: F401
+            use_fastapi = True
+        except ImportError:
+            use_fastapi = False
 
     port = _find_free_port(args.host, args.port)
     open_host = "127.0.0.1" if args.host in {"0.0.0.0", "::"} else args.host
     url = f"http://{open_host}:{port}"
+    engine_label = "FastAPI + Uvicorn" if use_fastapi else "Python 内置标准库（零依赖模式）"
 
-    print("\n🌸 companion-core · Momo 情绪陪伴 (Release v0.1.0)")
+    print("\n🌸 companion-core · Momo 情绪陪伴 (Release v0.1.1)")
+    print(f"   运行引擎: {engine_label}")
     print(f"   访问地址: {url}")
     print("   点击页面右上角「DeepSeek API」即可填入 Key（默认模型 deepseekv4flash1017）")
     print("   按 Ctrl+C 退出服务\n")
 
     if not args.no_browser:
         def _open() -> None:
-            time.sleep(0.8)
+            time.sleep(0.7)
             try:
                 webbrowser.open(url)
             except Exception:
@@ -66,7 +69,15 @@ def main() -> None:
 
         threading.Thread(target=_open, daemon=True).start()
 
-    uvicorn.run(app, host=args.host, port=port, log_level="warning")
+    if use_fastapi:
+        import uvicorn
+        from server import app  # noqa: E402
+
+        uvicorn.run(app, host=args.host, port=port, log_level="warning")
+    else:
+        from stdlib_server import serve  # noqa: E402
+
+        serve(host=args.host, port=port)
 
 
 if __name__ == "__main__":

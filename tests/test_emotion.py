@@ -349,5 +349,44 @@ class TestFastAPIDemoEndpoints(unittest.TestCase):
         asyncio.run(scenario())
 
 
+class TestStdlibServerFallback(unittest.TestCase):
+    def test_stdlib_server_health_and_sse(self) -> None:
+        import urllib.request
+
+        demo_dir = ROOT / "demo"
+        if str(demo_dir) not in sys.path:
+            sys.path.insert(0, str(demo_dir))
+        from stdlib_server import create_stdlib_server  # noqa: E402
+
+        httpd = create_stdlib_server(
+            host="127.0.0.1",
+            port=0,
+            settings=RuntimeSettings(provider="local", clusters_path=DEFAULT_CLUSTERS),
+        )
+        port = httpd.server_address[1]
+        th = threading.Thread(target=httpd.serve_forever, daemon=True)
+        th.start()
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=5) as resp:
+                health = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(health["status"], "ok")
+                self.assertEqual(health["server"], "stdlib")
+
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}/api/chat/stream",
+                data=json.dumps({"text": "明天答辩好紧张怕来不及"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                sse = resp.read().decode("utf-8")
+                self.assertIn("event: emotion", sse)
+                self.assertIn("event: delta", sse)
+                self.assertIn("event: done", sse)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

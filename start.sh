@@ -4,17 +4,9 @@ cd "$(dirname "$0")"
 
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 if ! command -v "$PYTHON_BIN" >/dev/null 2>&1; then
-  echo "未找到 python3，请先安装 Python 3.10+。"
+  echo "未找到 python3。如果是手机使用，无需安装 Python，直接用浏览器打开 docs/index.html 或在线页即可！"
   exit 1
 fi
 
-if ! "$PYTHON_BIN" -c "import fastapi, uvicorn" >/dev/null 2>&1; then
-  echo "首次启动：正在安装轻量化 Web 依赖 (fastapi, uvicorn)..."
-  if [ ! -d ".venv" ]; then
-    "$PYTHON_BIN" -m venv .venv
-  fi
-  PYTHON_BIN=".venv/bin/python"
-  "$PYTHON_BIN" -m pip install -q fastapi uvicorn
-fi
-
+# Zero third-party dependencies required: run.py uses FastAPI if present, else pure Python stdlib!
 exec "$PYTHON_BIN" run.py "$@"
