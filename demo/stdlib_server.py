@@ -34,9 +34,8 @@ from companion_core.emotion import generate_local_companion_reply  # noqa: E402
 STATIC_HTML = Path(__file__).resolve().parent / "static" / "index.html"
 
 COMPANION_SYSTEM_BASE = (
-    "你是 Momo，一个温柔、真实、细腻的轻量情绪陪伴伙伴。"
-    "回复要自然口语化、简短有温度（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。"
-    "你会根据系统提供的实时稳定情绪状态，柔和地调整共情方式与说话节奏。"
+    "你是 Momo，一个温柔、活泼、有真实情绪表达的轻量陪伴伙伴。"
+    "回复要自然口语化、有生动的情感色彩（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。"
 )
 
 
@@ -47,7 +46,7 @@ class StdlibRuntime:
         self.taxonomy = ClusterTaxonomy.from_json_file(self.default_clusters_path)
         self.classifier = EmotionClassifier.from_settings(self.settings, taxonomy=self.taxonomy)
         self.chat_history: deque[dict[str, str]] = deque(maxlen=60)
-        self.last_assistant_message: str | None = None
+        self.last_user_message: str | None = None
 
     def rebuild_provider(self) -> None:
         if self.settings.effective_provider == "api" and self.settings.has_api_key:
@@ -67,19 +66,19 @@ class StdlibRuntime:
     def reset_session(self) -> None:
         self.classifier.reset()
         self.chat_history.clear()
-        self.last_assistant_message = None
+        self.last_user_message = None
 
-    def build_reply_messages(self, user_text: str, mood_directive: str) -> list[dict[str, str]]:
+    def build_reply_messages(self, user_text: str) -> list[dict[str, str]]:
         messages: list[dict[str, str]] = [{"role": "system", "content": COMPANION_SYSTEM_BASE}]
         for msg in self.chat_history:
             messages.append(msg)
-        messages.append({"role": "user", "content": f"{user_text}\n\n{mood_directive}"})
+        messages.append({"role": "user", "content": user_text})
         return messages
 
     def record_turn(self, user_text: str, assistant_reply: str) -> None:
         self.chat_history.append({"role": "user", "content": user_text})
         self.chat_history.append({"role": "assistant", "content": assistant_reply})
-        self.last_assistant_message = assistant_reply
+        self.last_user_message = user_text
 
     def state_payload(self) -> dict[str, Any]:
         return {
@@ -277,7 +276,7 @@ def create_stdlib_server(
             if path == "/api/benchmark":
                 rep = runtime.classifier.run_benchmark(
                     trajectory=body.get("trajectory"),
-                    repeat_probe=str(body.get("repeat_probe") or "明天就要面试了，好紧张怕发挥不好"),
+                    repeat_probe=str(body.get("repeat_probe") or "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！"),
                     repeat_count=int(body.get("repeat_count") or 3),
                 )
                 self._send_json(200, rep)
@@ -292,7 +291,7 @@ def create_stdlib_server(
                 res = runtime.classifier.classify(
                     text,
                     conversation_history=hist if hist else None,
-                    assistant_prev=body.get("assistant_prev") or runtime.last_assistant_message,
+                    user_prev=body.get("user_prev") or runtime.last_user_message,
                     bypass_cache=bool(body.get("bypass_cache")),
                     bypass_fast_path=bool(body.get("bypass_fast_path")),
                 )
@@ -304,12 +303,7 @@ def create_stdlib_server(
                 if not text:
                     self._send_json(400, {"detail": "text is required"})
                     return
-                hist = list(runtime.chat_history)
-                em = runtime.classifier.classify(
-                    text,
-                    conversation_history=hist if hist else None,
-                    assistant_prev=runtime.last_assistant_message,
-                )
+                history_with_user = list(runtime.chat_history) + [{"role": "user", "content": text}]
                 t0 = time.perf_counter()
                 reply_error = None
                 reply_text = ""
@@ -317,7 +311,7 @@ def create_stdlib_server(
                     try:
                         reply_text = "".join(
                             runtime.classifier.provider.stream_chat(
-                                messages=runtime.build_reply_messages(text, em.mood_directive),
+                                messages=runtime.build_reply_messages(text),
                                 model=runtime.settings.effective_reply_model,
                             )
                         ).strip()
@@ -325,19 +319,23 @@ def create_stdlib_server(
                         reply_error = str(exc)
                 if not reply_text:
                     reply_text = generate_local_companion_reply(
-                        text=text,
-                        cluster_id=em.stable.cluster_id,
-                        cluster_label=em.stable_cluster["label"],
-                        switched=em.stable.switched,
-                        turn_count=em.stable.turn_count,
+                        user_text=text,
+                        turn_count=runtime.classifier.stabilizer.turn_count,
                     )
+                reply_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+                em = runtime.classifier.classify(
+                    reply_text,
+                    conversation_history=history_with_user,
+                    user_prev=text,
+                )
                 runtime.record_turn(text, reply_text)
                 self._send_json(
                     200,
                     {
                         "emotion": em.to_dict(),
                         "reply": reply_text,
-                        "reply_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                        "reply_ms": reply_ms,
                         "reply_error": reply_error,
                     },
                 )
@@ -348,7 +346,7 @@ def create_stdlib_server(
                 if not text:
                     self._send_json(400, {"detail": "text is required"})
                     return
-                hist = list(runtime.chat_history)
+                history_with_user = list(runtime.chat_history) + [{"role": "user", "content": text}]
 
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -357,13 +355,6 @@ def create_stdlib_server(
                 self.end_headers()
                 self.close_connection = True
 
-                em = runtime.classifier.classify(
-                    text,
-                    conversation_history=hist if hist else None,
-                    assistant_prev=runtime.last_assistant_message,
-                )
-                self._write_sse("emotion", em.to_dict())
-
                 t0 = time.perf_counter()
                 parts: list[str] = []
                 reply_error = None
@@ -371,7 +362,7 @@ def create_stdlib_server(
                 if isinstance(provider, OpenAICompatibleProvider):
                     try:
                         for tok in provider.stream_chat(
-                            messages=runtime.build_reply_messages(text, em.mood_directive),
+                            messages=runtime.build_reply_messages(text),
                             model=runtime.settings.effective_reply_model,
                         ):
                             parts.append(tok)
@@ -381,11 +372,8 @@ def create_stdlib_server(
 
                 if not parts:
                     fb = generate_local_companion_reply(
-                        text=text,
-                        cluster_id=em.stable.cluster_id,
-                        cluster_label=em.stable_cluster["label"],
-                        switched=em.stable.switched,
-                        turn_count=em.stable.turn_count,
+                        user_text=text,
+                        turn_count=runtime.classifier.stabilizer.turn_count,
                     )
                     for i in range(0, len(fb), 3):
                         chunk = fb[i : i + 3]
@@ -394,12 +382,21 @@ def create_stdlib_server(
                         time.sleep(0.018)
 
                 reply_text = "".join(parts).strip()
+                reply_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+                em = runtime.classifier.classify(
+                    reply_text,
+                    conversation_history=history_with_user,
+                    user_prev=text,
+                )
+                self._write_sse("emotion", em.to_dict())
+
                 runtime.record_turn(text, reply_text)
                 self._write_sse(
                     "done",
                     {
                         "reply": reply_text,
-                        "reply_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                        "reply_ms": reply_ms,
                         "reply_error": reply_error,
                     },
                 )

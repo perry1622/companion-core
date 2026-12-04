@@ -27,14 +27,13 @@ _SHORT_BACKCHANNELS = frozenset(
 )
 
 DEFAULT_BENCHMARK_TRAJECTORY: list[str] = [
-    "明天就要答辩了，我心里一直慌慌的，怕来不及",
+    "听着好心疼呀，你现在还好吗？先深呼吸别勉强自己",
     "嗯",
-    "还是好紧张啊，手都在抖",
-    "哇！！刚收到消息我直接通过预审了，太开心了！",
-    "好耶",
-    "其实忙完这阵真的累死了，完全不想动",
-    "真的好困，感觉整个人没电了",
-    "有你一直听我碎碎念真好，谢谢你呀",
+    "别一个人硬扛着，慢一点没关系的，我一直担心着你呢",
+    "太好啦！！真替你开心呀，好耶超棒的，快好好奖励自己！",
+    "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！",
+    "哼，这也太过分了吧！真的太离谱了，气死我了！",
+    "听到你这么说心里暖暖的，抱抱你，我一直都在陪着你呀～",
 ]
 
 
@@ -159,13 +158,14 @@ class EmotionClassifier:
         text: str,
         *,
         conversation_history: Sequence[dict[str, str]] | None = None,
+        user_prev: str | None = None,
         assistant_prev: str | None = None,
         bypass_cache: bool = False,
         bypass_fast_path: bool = False,
         update_state: bool = True,
         now: float | None = None,
     ) -> ClassificationResult:
-        """Classify the latest user utterance using full append-only history as context."""
+        """Classify the AI companion's latest reply using full append-only history as context."""
         t_start = time.perf_counter()
         cleaned = text.strip()
         usage = TokenUsage()
@@ -177,6 +177,7 @@ class EmotionClassifier:
         model_label = self.provider.model
         error_msg: str | None = None
         has_history = bool(conversation_history)
+        ctx_prev = user_prev if user_prev is not None else assistant_prev
 
         raw_judgment: RawJudgment | None = None
 
@@ -199,7 +200,7 @@ class EmotionClassifier:
             last_hist = conversation_history[-1].get("content", "")[:24]
             prev_key = f"h{len(conversation_history)}:{last_hist}"
         else:
-            prev_key = (assistant_prev or "").strip()[:24]
+            prev_key = (ctx_prev or "").strip()[:24]
         cache_key = (self._prompt_hash, cleaned.lower(), f"{ctx_key}|{prev_key}")
         global_key = (self._prompt_hash, cleaned.lower(), "*")
         if raw_judgment is None and self.enable_micro_cache and not bypass_cache:
@@ -217,7 +218,7 @@ class EmotionClassifier:
                 cleaned,
                 recent_turns=recent,
                 current_mood_id=current_mood,
-                assistant_prev=None if has_history else assistant_prev,
+                user_prev=None if has_history else ctx_prev,
                 has_full_history=has_history,
             )
             max_tokens = 24 if self.ultra_fast else 48
@@ -314,7 +315,7 @@ class EmotionClassifier:
         self,
         *,
         trajectory: Sequence[str] | None = None,
-        repeat_probe: str = "明天就要面试了，好紧张怕发挥不好",
+        repeat_probe: str = "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！",
         repeat_count: int = 3,
     ) -> dict[str, Any]:
         """Measure latency (P50/P95/avg) and repeatability consistency without mutating live session."""

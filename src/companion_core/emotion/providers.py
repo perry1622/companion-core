@@ -252,8 +252,8 @@ class OpenAICompatibleProvider:
         """Establish TLS keep-alive connection and prime provider KV prefix cache."""
         resp = self.complete(
             system_prompt=system_prompt,
-            user_prompt="【待判定最新消息】\n嗯",
-            text="嗯",
+            user_prompt="【待判定AI最新回复】\n嗯嗯，我在听呢",
+            text="嗯嗯，我在听呢",
             taxonomy=taxonomy,
             max_tokens=20,
         )
@@ -368,52 +368,52 @@ class OpenAICompatibleProvider:
 
 def generate_local_companion_reply(
     *,
-    text: str,
-    cluster_id: str,
-    cluster_label: str,
-    switched: bool,
-    turn_count: int,
+    user_text: str,
+    turn_count: int = 0,
 ) -> str:
-    """Warm, concise offline companion reply used when no DeepSeek API key is configured yet."""
-    templates: dict[str, list[str]] = {
-        "anxious": [
-            "先深呼吸一下，我在呢。别一个人硬扛着慌，要不要把最让你担心的那件小事拆成第一步？",
-            "听得出你现在心里绷得很紧。慢慢来，先把节奏放慢一点，有什么想吐槽或理一理的都可以跟我说。",
-        ],
-        "joy": [
-            "太好啦！！听到这个消息我都跟着开心起来了，快多跟我讲讲细节呀～",
-            "好棒呀！这种顺顺利利的感觉真让人心情发光，值得好好奖励一下自己！",
-        ],
-        "affection": [
-            "听到你这么说心里暖暖的，我一直都在这里陪着你呀。",
-            "贴贴～随时想找人聊聊天、发发呆，我都在呢。",
-        ],
-        "down": [
-            "抱抱你，现在心里一定有点沉沉的吧。不想勉强开心也没关系，我就在这儿安静听你说。",
-            "委屈和低落的时候不用急着振作起来，先允许自己难过一会儿，我陪着你。",
-        ],
-        "angry": [
-            "换作谁遇到这种事都会火大吧！别憋着，想怎么吐槽都行，我站你这边听你出气。",
-            "确实太让人烦躁了……先顺顺气，别让不值得的事一直消耗你的心情。",
-        ],
-        "tired": [
-            "辛苦啦，能撑到现在已经很不容易了。现在什么都先放一放，舒舒服服歇一会儿吧。",
-            "听起来整个人都没电了呢，不用强打精神回复我很多，想躺平发呆我陪你一起。",
-        ],
-        "confused": [
-            "拿不定主意的时候确实容易越想越乱。要不要把最纠结的两个选项摆出来，我陪你慢慢看？",
-            "迷茫一下很正常呀，不用逼自己立刻有答案，我们可以一点点把思绪理清。",
-        ],
-        "calm": [
-            "嗯嗯，我在听呢～今天过得怎么样，有没有什么想随口聊聊的小事？",
-            "挺平和的节奏呢，随时想到什么都可以跟我说呀。",
-        ],
-    }
-    pool = templates.get(cluster_id, templates["calm"])
-    reply = pool[turn_count % len(pool)]
-    if len(text.strip()) <= 3 and not switched and cluster_id != "calm":
-        reply = f"嗯呢，我感受得到你心里还有点「{cluster_label}」的余温。不用勉强说很多，我一直在这儿陪你。"
-    return reply
+    """Generate an expressive offline Momo reply whose own emotion is then clustered."""
+    t = user_text.strip().lower()
+    if any(k in t for k in ("可爱", "好看", "聪明", "厉害", "夸你", "真棒", "漂亮")):
+        pool = [
+            "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了啦！",
+            "哪、哪有你说的那么好啦，你再夸我我就要害羞捂脸了～",
+        ]
+    elif any(k in t for k in ("笨", "烦人", "滚", "讨厌你", "气死", "离谱", "过分", "受够")):
+        pool = [
+            "哼，这也太过分了吧！气鼓鼓，我站你这边一起吐槽出气！",
+            "哼，怎么能这样说呢，真的太离谱了，气死我了！",
+        ]
+    elif any(k in t for k in ("通过", "开心", "太棒", "好消息", "赢了", "顺利", "哈哈", "拿到")):
+        pool = [
+            "太好啦！！真替你开心呀，好耶超棒的，快好好奖励一下自己～",
+            "哈哈太棒啦！听完我都跟着雀跃起来了，快多给我讲讲细节！",
+        ]
+    elif any(k in t for k in ("想你", "喜欢你", "有你真好", "抱抱", "贴贴", "谢谢你", "陪我")):
+        pool = [
+            "听到你这么说心里暖暖的，抱抱你，我一直都在这里陪着你呀～",
+            "贴贴～有你在我也很开心呢，乖啦随时想聊我都陪着你。",
+        ]
+    elif any(k in t for k in ("紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "崩溃")):
+        pool = [
+            "听着好心疼呀，你现在还好吗？先深呼吸别勉强自己，累了就歇一会儿吧。",
+            "怎么这么让人担心呀，别一个人硬扛着，慢一点没关系的，我在呢。",
+        ]
+    elif any(k in t for k in ("难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心")):
+        pool = [
+            "听起来好让人难过呀…唔，我也跟着心里空落落的，好遗憾呀，抱抱你。",
+            "好让人委屈呀，叹气…不想强打精神也没关系，难过的时候我安静陪着你。",
+        ]
+    elif "?" in t or "？" in t or any(k in t for k in ("为什么", "居然", "猜猜", "怎么回事")):
+        pool = [
+            "诶？真的假的，后来怎么样了！哇居然还有这种事，快展开说说！",
+            "让我想想哦，这件事还挺让人好奇的，为什么会这样呢？",
+        ]
+    else:
+        pool = [
+            "嗯嗯，我在听呢，那我们慢慢聊吧，今天还有什么有意思的事呀？",
+            "好呀没问题，挺平和的节奏呢，随时想到什么都可以跟我说。",
+        ]
+    return pool[turn_count % len(pool)]
 
 
 class LocalHeuristicProvider:
@@ -461,7 +461,6 @@ class LocalHeuristicProvider:
 
             for spec in taxonomy.clusters:
                 score = 0.0
-                # Match configured keywords, aliases, label, and example substrings
                 for kw in spec.keywords:
                     k = kw.strip().lower()
                     if k and k in normalized:
@@ -477,7 +476,6 @@ class LocalHeuristicProvider:
                     if ex_low and ex_low == normalized:
                         score += 4.0
 
-                # Slight priority to non-default clusters when there is an emotional signal
                 if spec.id == default_spec.id and score > 0:
                     score *= 0.65
 
@@ -486,9 +484,8 @@ class LocalHeuristicProvider:
                     best_spec = spec
 
             if best_score <= 0.0:
-                # Punctuation cue fallback
                 if "？" in text or "?" in text:
-                    cid, _ = taxonomy.resolve_id("confused")
+                    cid, _ = taxonomy.resolve_id("curious")
                     if cid:
                         best_spec = taxonomy.get(cid)
                         confidence = 0.56

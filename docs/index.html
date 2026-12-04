@@ -204,7 +204,7 @@
     }
     @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.18; } }
 
-    .emotion-tag-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .emotion-tag-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     .emotion-pill {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 4px 10px; border-radius: 999px; font-size: 11.5px; color: var(--ink-soft);
@@ -221,7 +221,7 @@
     .emotion-detail {
       display: none; font-size: 11px; font-family: var(--mono); color: var(--ink-soft);
       background: rgba(255, 255, 255, 0.74); border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 12px; padding: 6px 10px; text-align: right; line-height: 1.55;
+      border-radius: 12px; padding: 6px 10px; text-align: left; line-height: 1.55;
     }
     .emotion-detail.open { display: block; }
 
@@ -381,15 +381,15 @@
           </svg>
         </div>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.1.1</span></h1>
-          <div id="statusSubtitle" class="subtitle">初始化轻量情绪引擎...</div>
+          <h1>Momo <span class="version-badge">v0.2.0</span></h1>
+          <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btnMoodPill" class="glass-btn" title="查看实时情绪分布、惯性参数与聚类配置">
+        <button id="btnMoodPill" class="glass-btn" title="查看 Momo 实时情绪分布、惯性参数与聚类配置">
           <span id="hdrMoodEmoji">😌</span>
-          <span id="hdrMoodLabel">平静</span>
+          <span id="hdrMoodLabel">平静温和</span>
         </button>
 
         <button id="btnApiModal" class="glass-btn" title="配置 DeepSeek API Key">
@@ -409,7 +409,7 @@
 
     <footer class="composer-dock">
       <div class="composer-box">
-        <textarea id="chatInput" rows="1" placeholder="和 Momo 说点什么吧，每句话都会即时感知情绪..."></textarea>
+        <textarea id="chatInput" rows="1" placeholder="和 Momo 聊聊天，看看她回复时的实时情绪变化..."></textarea>
         <button id="btnSend" class="send-btn" aria-label="发送消息">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/>
@@ -426,7 +426,7 @@
         <h2 id="apiModalTitle">接入 DeepSeek API</h2>
         <button id="btnCloseApi" class="glass-btn icon-only" aria-label="关闭">✕</button>
       </div>
-      <p id="apiModalDesc" class="modal-desc">填入 API Key 后即可启用大模型极速情绪判定与自然陪伴回复；不填也可先用本地离线模式直接体验。</p>
+      <p id="apiModalDesc" class="modal-desc">填入 API Key 后即可启用大模型聊天回复与 AI 回复极速情绪聚类判定；不填也可先用本地离线模式直接体验。</p>
 
       <div class="field">
         <label for="inpApiKey">DeepSeek API Key</label>
@@ -443,7 +443,7 @@
 
       <div class="grid-2">
         <div class="field">
-          <label for="inpEmotionModel">情绪判定模型</label>
+          <label for="inpEmotionModel">AI 情绪判定模型</label>
           <input id="inpEmotionModel" type="text" value="deepseekv4flash1017" />
         </div>
         <div class="field">
@@ -468,34 +468,34 @@
   <div id="drawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <aside class="drawer">
       <div class="modal-head">
-        <h2 id="drawerTitle">实时情绪聚类状态</h2>
+        <h2 id="drawerTitle">Momo 实时情绪聚类状态</h2>
         <button id="btnCloseDrawer" class="glass-btn icon-only" aria-label="关闭">✕</button>
       </div>
 
       <div class="drawer-section">
         <div class="sec-title">
-          <span>情绪惯性坐标（Valence · Arousal）</span>
-          <span id="vaCoords" style="font-family:var(--mono);font-weight:500">V:+0.05 A:0.25</span>
+          <span>AI 情绪惯性坐标（Valence · Arousal）</span>
+          <span id="vaCoords" style="font-family:var(--mono);font-weight:500">V:+0.10 A:0.25</span>
         </div>
         <div class="va-row">
           <div>
             <div style="font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px;">
               <span id="drwEmoji">😌</span>
-              <span id="drwLabel">平静</span>
+              <span id="drwLabel">平静温和</span>
             </div>
             <div id="drwMeta" style="font-size:12px;color:var(--ink-muted);margin-top:6px;line-height:1.5">
               聚类 ID: calm<br/>待切换趋势: 稳定
             </div>
           </div>
-          <svg class="va-svg" viewBox="-110 -110 220 220" aria-label="情绪效价唤醒坐标">
+          <svg class="va-svg" viewBox="-110 -110 220 220" aria-label="AI 情绪效价唤醒坐标">
             <line x1="-96" y1="0" x2="96" y2="0" stroke="rgba(214,75,123,0.18)" stroke-dasharray="3,3" />
             <line x1="0" y1="-96" x2="0" y2="96" stroke="rgba(214,75,123,0.18)" stroke-dasharray="3,3" />
             <circle cx="0" cy="0" r="82" fill="none" stroke="rgba(214,75,123,0.14)" />
             <text x="58" y="-5" fill="#9a7d8b" font-size="9">+V 积极</text>
             <text x="-94" y="-5" fill="#9a7d8b" font-size="9">-V 消极</text>
             <text x="4" y="-86" fill="#9a7d8b" font-size="9">+A 高唤醒</text>
-            <circle id="dotRaw" cx="4" cy="45" r="7" fill="none" stroke="#f47fa6" stroke-width="2" />
-            <circle id="dotStable" cx="4" cy="45" r="6" fill="#e86290" />
+            <circle id="dotRaw" cx="8" cy="45" r="7" fill="none" stroke="#f47fa6" stroke-width="2" />
+            <circle id="dotStable" cx="8" cy="45" r="6" fill="#e86290" />
           </svg>
         </div>
         <div id="scoreBars" style="display:flex;flex-direction:column;gap:7px;margin-top:4px;"></div>
@@ -523,7 +523,7 @@
 
       <div class="drawer-section">
         <div class="sec-title">
-          <span>可配置聚类表 JSON（热更新）</span>
+          <span>可配置 AI 情绪聚类表 JSON（热更新）</span>
           <button id="btnResetClusters" class="glass-btn" style="padding:4px 10px;font-size:11.5px;">恢复默认</button>
         </div>
         <div class="field">
@@ -546,53 +546,40 @@
       strong_override: "强情绪直切",
       score_margin: "趋势切换",
       confirmed_shift: "多轮确认切换",
-      hold_low_conf: "短词防抖保持",
+      hold_low_conf: "短句防抖保持",
       hold_inertia: "惯性平滑保持",
       snapshot: "当前状态"
     };
 
     const STARTERS = [
-      "明天就要答辩了，心里一直慌慌的怕来不及",
-      "哇！！刚刚收到消息直接通过了，太开心啦",
-      "加班到麻木，累死了完全不想动",
-      "有你陪我聊会儿真好，谢谢你呀"
+      "你今天怎么这么可爱呀，好喜欢跟你聊天",
+      "好消息！！我刚才通过终面啦！",
+      "今天加班累死我了，头还有点晕...",
+      "哼，你刚才是不是在敷衍我，好过分！"
     ];
 
     const DEFAULT_TAXONOMY = {
-      version: "1.0",
+      version: "2.0",
       default_cluster_id: "calm",
       clusters: [
-        { id: "calm", label: "平静", description: "情绪平稳、日常陈述、简短礼貌回应或无明显情感倾向", examples: ["嗯好的", "刚吃完晚饭", "明天几点开会"], aliases: ["neutral", "peaceful", "平稳", "中性", "正常"], keywords: ["好的", "收到", "明白", "还行", "一般", "吃完了", "在干嘛", "知道了"], valence: 0.05, arousal: 0.25, color: "#64748b", emoji: "😌" },
-        { id: "joy", label: "愉悦", description: "开心、兴奋、有成就感、惊喜或轻松幽默", examples: ["太好了终于通过了！", "哈哈笑死我了", "今天超顺利"], aliases: ["happy", "excited", "delighted", "开心", "高兴", "兴奋", "惊喜"], keywords: ["开心", "高兴", "太好了", "太棒了", "哈哈", "顺利", "爽", "绝了", "nice", "好耶", "通过了", "赢了"], valence: 0.85, arousal: 0.75, color: "#f59e0b", emoji: "😄" },
-        { id: "affection", label: "亲昵依恋", description: "表达想念、撒娇、感谢陪伴、信任或温柔亲近", examples: ["有你真好", "好想你呀", "陪我聊会儿嘛"], aliases: ["warm", "love", "attached", "温暖", "想念", "依恋", "撒娇", "感动"], keywords: ["想你", "有你真好", "陪我", "喜欢你", "抱抱", "谢谢你", "爱你", "温柔", "晚安呀", "贴贴"], valence: 0.8, arousal: 0.45, color: "#ec4899", emoji: "🥰" },
-        { id: "anxious", label: "焦虑紧绷", description: "担心、紧张、害怕出错、催促或压力过大", examples: ["怎么办来不及了", "明天面试好紧张", "心里一直慌慌的"], aliases: ["nervous", "worried", "stressed", "焦虑", "紧张", "担心", "慌张"], keywords: ["焦虑", "紧张", "担心", "怎么办", "来不及", "慌", "害怕", "压力", "崩溃", "deadline", "ddl", "完蛋"], valence: -0.55, arousal: 0.8, color: "#8b5cf6", emoji: "😰" },
-        { id: "down", label: "低落委屈", description: "难过、失落、孤独、自我怀疑或感到委屈", examples: ["感觉自己什么都做不好", "有点想哭", "好像没人理解我"], aliases: ["sad", "depressed", "lonely", "upset", "难过", "失落", "委屈", "伤心", "沮丧"], keywords: ["难过", "伤心", "委屈", "想哭", "失落", "孤独", "孤单", "emo", "没用", "讨厌自己", "好惨", "心累"], valence: -0.75, arousal: 0.3, color: "#3b82f6", emoji: "😔" },
-        { id: "angry", label: "烦躁生气", description: "愤怒、不满、被冒犯、强烈吐槽或不耐烦", examples: ["气死我了凭什么这样", "真的受够了", "烦死了别催了"], aliases: ["mad", "frustrated", "annoyed", "愤怒", "生气", "烦躁", "不爽", "无语"], keywords: ["气死", "生气", "烦死", "受够", "凭什么", "离谱", "无语", "滚", "讨厌", "烂透", "破系统"], valence: -0.8, arousal: 0.85, color: "#ef4444", emoji: "😤" },
-        { id: "tired", label: "疲惫倦怠", description: "身体或精神疲惫、困倦、精力耗尽、麻木想躺平", examples: ["累死了不想动", "加班到麻木", "困得睁不开眼"], aliases: ["exhausted", "sleepy", "burnout", "累", "困", "疲惫", "倦怠", "躺平"], keywords: ["累死", "好累", "太累", "好困", "困死", "加班", "熬夜", "躺平", "麻木", "没电", "不想动", "撑不住"], valence: -0.35, arousal: 0.15, color: "#14b8a6", emoji: "🥱" },
-        { id: "confused", label: "困惑犹豫", description: "迷茫、纠结、不知所措或反复权衡拿不定主意", examples: ["我不知道该怎么选", "这到底是什么意思", "好纠结要不要去"], aliases: ["uncertain", "hesitant", "puzzled", "困惑", "迷茫", "纠结", "犹豫"], keywords: ["纠结", "迷茫", "不知道", "怎么选", "犹豫", "搞不懂", "困惑", "要不要", "到底"], valence: -0.15, arousal: 0.45, color: "#06b6d4", emoji: "🤔" }
+        { id: "calm", label: "平静温和", description: "AI回复语气平和自然、礼貌回应、日常陈述或无明显情绪起伏", examples: ["嗯嗯，我在听呢", "好呀，没问题", "那我们慢慢聊吧"], aliases: ["neutral", "peaceful", "平静", "平稳", "温和", "中性"], keywords: ["我在听", "没问题", "慢慢聊", "好的呀", "挺平和", "随时可以"], valence: 0.1, arousal: 0.25, color: "#64748b", emoji: "😌" },
+        { id: "happy", label: "开心雀跃", description: "AI回复欢快兴奋、替对方高兴、俏皮幽默或充满喜悦", examples: ["太好啦！！真替你开心呀", "哈哈笑死我了", "好耶，超棒的！"], aliases: ["joy", "excited", "delighted", "开心", "愉悦", "高兴", "兴奋"], keywords: ["太好啦", "替你开心", "哈哈", "好耶", "超棒", "发光", "奖励", "真棒", "开心"], valence: 0.88, arousal: 0.78, color: "#f59e0b", emoji: "😄" },
+        { id: "affectionate", label: "温柔亲昵", description: "AI回复温柔宠溺、撒娇贴贴、表达喜爱或深情陪伴", examples: ["抱抱你，我一直都在呀", "听到你这么说心里暖暖的", "贴贴～随时陪着你"], aliases: ["affection", "warm", "love", "亲昵", "温柔", "依恋", "贴贴", "温暖"], keywords: ["抱抱", "贴贴", "暖暖的", "陪着你", "一直都在", "喜欢你", "乖啦", "温柔"], valence: 0.82, arousal: 0.45, color: "#ec4899", emoji: "🥰" },
+        { id: "caring", label: "担心关切", description: "AI回复心疼担忧、急切关心对方状态、轻声安抚减压", examples: ["怎么会这样，你现在还好吗？", "听着好心疼，先深呼吸别勉强自己", "累坏了吧，快歇一会儿"], aliases: ["anxious", "worried", "concerned", "担心", "关切", "心疼", "担忧", "安抚"], keywords: ["心疼", "还好吗", "深呼吸", "别勉强", "担心", "辛苦啦", "歇一会儿", "别硬扛", "绷得很紧"], valence: -0.3, arousal: 0.65, color: "#8b5cf6", emoji: "🥺" },
+        { id: "shy", label: "害羞脸红", description: "AI回复被夸奖后害羞不好意思、腼腆闪躲或小傲娇", examples: ["哎呀突然这么夸我，怪不好意思的…", "哪、哪有你说的那么好啦", "被你夸得都要脸红了"], aliases: ["bashful", "embarrassed", "blushing", "害羞", "脸红", "不好意思", "腼腆"], keywords: ["不好意思", "脸红", "哪有", "突然这么夸", "害羞", "怪害羞", "捂脸"], valence: 0.65, arousal: 0.6, color: "#f472b6", emoji: "😳" },
+        { id: "pouting", label: "傲娇生气", description: "AI回复气鼓鼓、替对方打抱不平、轻微赌气或强烈吐槽", examples: ["这也太过分了吧！气死我了", "哼，我才不笨呢！", "真的离谱，我站你这边出气！"], aliases: ["angry", "annoyed", "mad", "生气", "傲娇", "气鼓鼓", "烦躁", "不爽"], keywords: ["过分", "气死", "哼", "气鼓鼓", "离谱", "火大", "才不", "出气", "不讲理"], valence: -0.65, arousal: 0.82, color: "#ef4444", emoji: "😤" },
+        { id: "sad", label: "委屈低落", description: "AI回复难过失落、委屈叹气、惋惜或流露伤感", examples: ["听起来好让人难过呀…", "唔，那我也跟着有点委屈了", "好遗憾呀，心里空落落的"], aliases: ["down", "depressed", "upset", "委屈", "低落", "难过", "失落", "遗憾"], keywords: ["难过", "委屈", "失落", "遗憾", "空落落", "叹气", "伤心", "呜呜"], valence: -0.72, arousal: 0.28, color: "#3b82f6", emoji: "😔" },
+        { id: "curious", label: "好奇惊讶", description: "AI回复惊讶感叹、好奇追问、认真思考或兴致勃勃探索", examples: ["诶？真的假的，后来怎么样了！", "哇居然还有这种事？", "让我想想，会不会是因为…"], aliases: ["confused", "surprised", "thinking", "好奇", "惊讶", "思考", "疑惑"], keywords: ["诶？", "真的假的", "居然", "后来怎么样", "让我想想", "为什么", "好奇", "哇居然"], valence: 0.25, arousal: 0.62, color: "#06b6d4", emoji: "🤔" }
       ]
     };
 
-    const TONE_HINTS = {
-      calm: "自然温和、轻松陪伴，顺着话题聊下去",
-      joy: "真心替对方开心，轻快活泼地接住喜悦与分享欲",
-      affection: "温柔回应亲近与信任，给予温暖笃定的陪伴感",
-      anxious: "先安抚情绪、放慢节奏，帮对方降低压迫感，不要说教",
-      down: "先温柔共情与接纳，不急着给大道理，让对方感到被理解",
-      angry: "先站在一起接住委屈与火气，不反驳不敷衍，帮对方顺气",
-      tired: "简短柔和、低负担陪伴，别追问太多，让对方可以放松喘口气",
-      confused: "陪对方一起温和理清思绪，最多轻抛1个小角度帮助聚焦"
-    };
-
     const COMPANION_SYSTEM_BASE =
-      "你是 Momo，一个温柔、真实、细腻的轻量情绪陪伴伙伴。" +
-      "回复要自然口语化、简短有温度（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。" +
-      "你会根据系统提供的实时稳定情绪状态，柔和地调整共情方式与说话节奏。";
+      "你是 Momo，一个温柔、活泼、有真实情绪表达的轻量陪伴伙伴。" +
+      "回复要自然口语化、有生动的情感色彩（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。";
 
     /**
      * Built-in zero-dependency browser engine (mirrors companion-core Python logic 1:1).
-     * Automatically activated on mobile browsers, GitHub Pages, or standalone HTML files
-     * when no local Python server is present.
+     * Classifies the AI companion's OWN reply text to drive expression badges & mood state.
      */
     class BrowserCompanionEngine {
       constructor() {
@@ -700,13 +687,13 @@
           return `- ${c.id}(${c.label}): ${c.description}${ex}`;
         }).join("\n");
         return (
-          "你是极速情绪聚类判定器。你会看到完整的历史对话作为语境，但**只判定最后一条标注为【待判定最新消息】的用户发言**的情绪聚类。\n" +
+          "你是AI伴侣回复的极速情绪聚类判定器。你会看到完整对话上下文作为语境，但**只判定最后标注为【待判定AI最新回复】的这一段AI回复本身所表达的情绪聚类**（用于驱动AI角色的表情与情绪状态，而非识别用户情绪）。\n" +
           "硬性规则:\n" +
           `1. 仅输出单行合法JSON: ${schema}，严禁代码块、严禁解释或多余文字。\n` +
           `2. c 必须严格为允许ID之一: [${allowed}]。\n` +
-          `3. 若最新消息极短/中性/仅回应词(如“嗯”“好”“哦”)，选默认聚类 "${this.taxonomy.default_cluster_id}" 且将 p 设为 0.30~0.50。\n` +
-          "4. 完整上文仅用于理解指代、反讽、伏笔与语境；最终判定目标严格限定为【待判定最新消息】这一段本身。\n" +
-          `情绪聚类表:\n${lines}`
+          `3. 若AI回复简短平淡/无明显情绪倾向，选默认聚类 "${this.taxonomy.default_cluster_id}" 且将 p 设为 0.30~0.50。\n` +
+          "4. 历史对话与用户最新提问仅用于理解语境与反讽；最终判定目标严格限定为【待判定AI最新回复】这一段AI表达出的情绪。\n" +
+          `AI情绪聚类表:\n${lines}`
         );
       }
 
@@ -743,10 +730,10 @@
         return { cluster_id: def.id, confidence: 0.35, valence: def.valence, arousal: def.arousal, parse_status: "fallback", raw_text: cleaned };
       }
 
-      heuristicJudge(text) {
-        const norm = text.trim().toLowerCase();
+      heuristicJudge(replyText) {
+        const norm = replyText.trim().toLowerCase();
         const stripped = norm.replace(/^[。.!！?？~～,，\s]+|[。.!！?？~～,，\s]+$/g, "");
-        const backchannels = new Set(["嗯", "嗯嗯", "哦", "哦哦", "好", "好的", "行", "行吧", "ok", "okay", "收到", "知道了", "嗯哼"]);
+        const backchannels = new Set(["嗯", "嗯嗯", "哦", "哦哦", "好", "好的", "行", "行吧", "ok", "okay", "收到", "知道了"]);
         const def = this.getById(this.taxonomy.default_cluster_id);
         if (!stripped || backchannels.has(stripped)) {
           return { cluster_id: def.id, confidence: 0.36, valence: def.valence, arousal: def.arousal, parse_status: "fastpath", raw_text: '{"fastpath":"trivial"}' };
@@ -762,10 +749,10 @@
         }
         let conf = 0.42;
         if (bestScore > 0) {
-          const boost = ["太", "超", "真", "好", "死了", "！", "!"].some(t => text.includes(t)) ? 0.08 : 0;
+          const boost = ["太", "超", "真", "好", "死了", "！", "!"].some(t => replyText.includes(t)) ? 0.08 : 0;
           conf = Math.min(0.96, 0.58 + bestScore * 0.09 + boost);
-        } else if (text.includes("？") || text.includes("?")) {
-          const [cid] = this.resolveId("confused");
+        } else if (replyText.includes("？") || replyText.includes("?")) {
+          const [cid] = this.resolveId("curious");
           if (cid) { best = this.getById(cid); conf = 0.56; }
         }
         const v = +(def.valence * (1 - conf) + best.valence * conf).toFixed(3);
@@ -886,13 +873,13 @@
         };
       }
 
-      async callLlmClassify(text, history) {
+      async callLlmClassify(replyText, historyWithUser) {
         const t0 = performance.now();
-        const moodHint = this.turnCount > 0 ? `(当前稳定状态:${this.activeId}) ` : "";
+        const moodHint = this.turnCount > 0 ? `(AI当前稳定情绪:${this.activeId}) ` : "";
         const messages = [
           { role: "system", content: this.buildSystemPrompt() },
-          ...history,
-          { role: "user", content: `【待判定最新消息】${moodHint}\n${text}` }
+          ...historyWithUser,
+          { role: "user", content: `【待判定AI最新回复】${moodHint}\n${replyText}` }
         ];
         const buildBody = (jsonMode) => {
           const b = {
@@ -941,13 +928,13 @@
         if (this.effectiveProvider !== "api" || !this.settings.api_key) {
           return { ok: true, provider: "local_heuristic(browser)", latency_ms: 0.1 };
         }
-        const r = await this.callLlmClassify("嗯", []);
+        const r = await this.callLlmClassify("嗯嗯，我在听呢", []);
         return { ok: true, provider: "api(browser-direct)", latency_ms: r.llm_ms, cached_tokens: r.usage.cached_tokens };
       }
 
-      async classify(text, { bypassFastPath = false } = {}) {
+      async classifyReply(replyText, historyWithUser, { bypassFastPath = false } = {}) {
         const t0 = performance.now();
-        const cleaned = text.trim();
+        const cleaned = replyText.trim();
         let raw = null, llm_ms = 0, fast_path = false, error = null;
         let usage = { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0, cached_tokens: 0 };
 
@@ -956,7 +943,7 @@
           raw = h; fast_path = true;
         } else if (this.effectiveProvider === "api" && this.settings.api_key) {
           try {
-            const out = await this.callLlmClassify(cleaned, this.chatHistory);
+            const out = await this.callLlmClassify(cleaned, historyWithUser);
             raw = out.raw; llm_ms = out.llm_ms; usage = out.usage;
           } catch (err) {
             error = err.message;
@@ -969,8 +956,6 @@
         const stable = this.stabilize(raw);
         const rawSpec = this.getById(raw.cluster_id);
         const stableSpec = this.getById(stable.cluster_id);
-        const tone = TONE_HINTS[stableSpec.id] || "保持自然真诚、细腻共情的陪伴语气";
-        const mood_directive = `[实时稳定情绪: ${stableSpec.label}(${stableSpec.id}) · ${stable.switched ? "刚切换" : "持续稳定"}(${stable.switch_reason}) | 效价:${stable.ema_valence >= 0 ? "+" : ""}${stable.ema_valence.toFixed(2)} 唤醒:${stable.ema_arousal.toFixed(2)} | 建议语气: ${tone}]`;
 
         return {
           text: cleaned,
@@ -982,42 +967,46 @@
           usage,
           raw_cluster: rawSpec,
           stable_cluster: stableSpec,
-          mood_directive,
           error
         };
       }
 
-      localReply(text, em) {
-        const map = {
-          anxious: ["先深呼吸一下，我在呢。别一个人硬扛着慌，要不要把最让你担心的那件小事拆成第一步？", "听得出你现在心里绷得很紧。慢慢来，先把节奏放慢一点，有什么想吐槽的都可以跟我说。"],
-          joy: ["太好啦！！听到这个消息我都跟着开心起来了，快多跟我讲讲细节呀～", "好棒呀！这种顺顺利利的感觉真让人心情发光，值得好好奖励一下自己！"],
-          affection: ["听到你这么说心里暖暖的，我一直都在这里陪着你呀。", "贴贴～随时想找人聊聊天、发发呆，我都在呢。"],
-          down: ["抱抱你，现在心里一定有点沉沉的吧。不想勉强开心也没关系，我就在这儿安静听你说。", "委屈和低落的时候不用急着振作起来，先允许自己难过一会儿，我陪着你。"],
-          angry: ["换作谁遇到这种事都会火大吧！别憋着，想怎么吐槽都行，我站你这边听你出气。", "确实太让人烦躁了……先顺顺气，别让不值得的事一直消耗你的心情。"],
-          tired: ["辛苦啦，能撑到现在已经很不容易了。现在什么都先放一放，舒舒服服歇一会儿吧。", "听起来整个人都没电了呢，不用强打精神回复我很多，想躺平发呆我陪你一起。"],
-          confused: ["拿不定主意的时候确实容易越想越乱。要不要把最纠结的两个选项摆出来，我陪你慢慢看？", "迷茫一下很正常呀，不用逼自己立刻有答案，我们可以一点点把思绪理清。"],
-          calm: ["嗯嗯，我在听呢～今天过得怎么样，有没有什么想随口聊聊的小事？", "挺平和的节奏呢，随时想到什么都可以跟我说呀。"]
-        };
-        const pool = map[em.stable.cluster_id] || map.calm;
-        if (text.trim().length <= 3 && !em.stable.switched && em.stable.cluster_id !== "calm") {
-          return `嗯呢，我感受得到你心里还有点「${em.stable_cluster.label}」的余温。不用勉强说很多，我一直在这儿陪你。`;
+      localReply(userText) {
+        const t = userText.trim().toLowerCase();
+        const pick = (arr) => arr[this.turnCount % arr.length];
+        if (["可爱", "好看", "聪明", "厉害", "夸你", "真棒", "漂亮"].some(k => t.includes(k))) {
+          return pick(["哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了啦！", "哪、哪有你说的那么好啦，你再夸我我就要害羞捂脸了～"]);
         }
-        return pool[em.stable.turn_count % pool.length];
+        if (["笨", "烦人", "滚", "讨厌你", "气死", "离谱", "过分", "敷衍"].some(k => t.includes(k))) {
+          return pick(["哼，这也太过分了吧！气鼓鼓，我才没有敷衍你呢！", "哼，怎么能这样说呢，真的太离谱了，气死我了！"]);
+        }
+        if (["通过", "开心", "太棒", "好消息", "赢了", "顺利", "哈哈", "拿到"].some(k => t.includes(k))) {
+          return pick(["太好啦！！真替你开心呀，好耶超棒的，快好好奖励一下自己～", "哈哈太棒啦！听完我都跟着雀跃起来了，快多给我讲讲细节！"]);
+        }
+        if (["想你", "喜欢你", "有你真好", "抱抱", "贴贴", "谢谢你", "陪我"].some(k => t.includes(k))) {
+          return pick(["听到你这么说心里暖暖的，抱抱你，我一直都在这里陪着你呀～", "贴贴～有你在我也很开心呢，乖啦随时想聊我都陪着你。"]);
+        }
+        if (["紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "晕"].some(k => t.includes(k))) {
+          return pick(["听着好心疼呀，你现在还好吗？先深呼吸别勉强自己，累了就歇一会儿吧。", "怎么这么让人担心呀，别一个人硬扛着，慢一点没关系的，我在呢。"]);
+        }
+        if (["难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心"].some(k => t.includes(k))) {
+          return pick(["听起来好让人难过呀…唔，我也跟着心里空落落的，好遗憾呀，抱抱你。", "好让人委屈呀，叹气…不想强打精神也没关系，难过的时候我安静陪着你。"]);
+        }
+        if (t.includes("?") || t.includes("？") || ["为什么", "居然", "猜猜", "怎么回事"].some(k => t.includes(k))) {
+          return pick(["诶？真的假的，后来怎么样了！哇居然还有这种事，快展开说说！", "让我想想哦，这件事还挺让人好奇的，为什么会这样呢？"]);
+        }
+        return pick(["嗯嗯，我在听呢，那我们慢慢聊吧，今天还有什么有意思的事呀？", "好呀没问题，挺平和的节奏呢，随时想到什么都可以跟我说。"]);
       }
 
-      async streamChat(text, { onEmotion, onDelta, onDone }) {
-        const em = await this.classify(text);
-        onEmotion(em);
-
+      async streamChat(userText, { onDelta, onEmotion, onDone }) {
+        const historyWithUser = [...this.chatHistory, { role: "user", content: userText }];
         let replyText = "";
         let replyError = null;
+
+        // Phase 1: Stream AI companion's reply first (zero pre-wait)
         if (this.effectiveProvider === "api" && this.settings.api_key) {
           try {
-            const messages = [
-              { role: "system", content: COMPANION_SYSTEM_BASE },
-              ...this.chatHistory,
-              { role: "user", content: `${text}\n\n${em.mood_directive}` }
-            ];
+            const messages = [{ role: "system", content: COMPANION_SYSTEM_BASE }, ...historyWithUser];
             const resp = await fetch(this.endpoint(), {
               method: "POST",
               headers: {
@@ -1060,7 +1049,7 @@
         }
 
         if (!replyText) {
-          const fb = this.localReply(text, em);
+          const fb = this.localReply(userText);
           for (let i = 0; i < fb.length; i += 3) {
             const piece = fb.slice(i, i + 3);
             replyText += piece;
@@ -1069,7 +1058,11 @@
           }
         }
 
-        this.chatHistory.push({ role: "user", content: text }, { role: "assistant", content: replyText });
+        // Phase 2: Immediately classify AI's own reply text with full conversation context
+        const em = await this.classifyReply(replyText, historyWithUser);
+        onEmotion(em);
+
+        this.chatHistory.push({ role: "user", content: userText }, { role: "assistant", content: replyText });
         if (this.chatHistory.length > 60) this.chatHistory = this.chatHistory.slice(-60);
         onDone({ reply: replyText, reply_error: replyError });
       }
@@ -1084,7 +1077,7 @@
         const labels = [];
         for (let i = 0; i < 3; i++) {
           probe.reset();
-          const r = await probe.classify("明天就要面试了，好紧张怕发挥不好", { bypassFastPath: true });
+          const r = await probe.classifyReply("哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！", [], { bypassFastPath: true });
           lats.push(r.timing.total_ms);
           labels.push(r.raw.cluster_id);
         }
@@ -1141,8 +1134,8 @@
       document.getElementById("apiDot").className = "status-dot" + (isApi ? " connected" : "");
       const modeTag = useBackend ? "" : " · 纯浏览器直连";
       document.getElementById("statusSubtitle").textContent = isApi
-        ? `DeepSeek 已连接 · ${state.model}${modeTag}`
-        : `离线轻量体验中${modeTag} · 点右上角可接 DeepSeek API`;
+        ? `AI 回复情绪实时判定 · ${state.model}${modeTag}`
+        : `离线体验中${modeTag} · 点右上角可接 DeepSeek API`;
 
       document.getElementById("inpBaseUrl").value = state.settings.base_url;
       document.getElementById("inpEmotionModel").value = state.settings.model;
@@ -1220,7 +1213,7 @@
       const row = document.createElement("div");
       row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">嗨，我是 Momo 🌸<br/>你可以像平时聊天一样跟我说任何事，我会在回复前即时感知你的情绪变化并温柔接住你。想直接实测 DeepSeek，点右上角「DeepSeek API」贴一下 Key 就好。</div>
+        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！我每次回复你时，系统都会结合完整对话上下文，即时判定<strong>我这句话表达出的情绪聚类</strong>并更新表情标志。点右上角「DeepSeek API」放一下 Key 就能切到真实模型哦。</div>
         <div class="starter-wrap" id="starterWrap">
           ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
         </div>
@@ -1231,30 +1224,42 @@
       });
     }
 
-    function appendUserTurn(text) {
+    function appendUserBubble(text) {
       const starters = document.getElementById("starterWrap");
       if (starters) starters.remove();
       const feed = document.getElementById("chatFeed");
       const row = document.createElement("div");
       row.className = "msg-row user";
+      row.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+      feed.appendChild(row);
+      scrollFeed();
+    }
+
+    function appendAssistantTurn() {
+      const feed = document.getElementById("chatFeed");
+      const row = document.createElement("div");
+      row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">${escapeHtml(text)}</div>
-        <div class="emotion-tag-wrap">
-          <div class="emotion-pill" title="点击展开瞬时 Raw 与惯性 Stable 判定详情">
-            <span class="ms">感知情绪中...</span>
+        <div class="bubble"><span class="typing-caret"></span></div>
+        <div class="emotion-tag-wrap" style="display:none">
+          <div class="emotion-pill" title="点击展开 AI 回复的瞬时 Raw 与惯性 Stable 情绪详情">
+            <span class="ms">判定 Momo 回复情绪中...</span>
           </div>
           <div class="emotion-detail"></div>
         </div>
       `;
+      const bubble = row.querySelector(".bubble");
+      const tagWrap = row.querySelector(".emotion-tag-wrap");
       const pill = row.querySelector(".emotion-pill");
       const detail = row.querySelector(".emotion-detail");
       pill.addEventListener("click", () => detail.classList.toggle("open"));
       feed.appendChild(row);
       scrollFeed();
-      return { pill, detail };
+      return { bubble, tagWrap, pill, detail };
     }
 
     function fillEmotionPill(refs, em) {
+      refs.tagWrap.style.display = "flex";
       const reason = REASON_ZH[em.stable.switch_reason] || em.stable.switch_reason;
       const flags = [];
       if (em.timing.fast_path) flags.push("fast-path");
@@ -1267,22 +1272,9 @@
         <span class="ms">${em.timing.total_ms.toFixed(0)}ms</span>
       `;
       refs.detail.innerHTML = `
-        瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}%) → 稳定 Stable: ${escapeHtml(em.stable.cluster_id)}<br/>
-        V:${em.stable.ema_valence >= 0 ? "+" : ""}${em.stable.ema_valence.toFixed(2)} · A:${em.stable.ema_arousal.toFixed(2)} · LLM:${em.timing.llm_ms.toFixed(0)}ms${flags.length ? " · " + escapeHtml(flags.join(" / ")) : ""}${em.error ? "<br/>⚠ API 异常已降级: " + escapeHtml(em.error) : ""}
+        AI 回复瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}%) → 惯性 Stable: ${escapeHtml(em.stable.cluster_id)}<br/>
+        V:${em.stable.ema_valence >= 0 ? "+" : ""}${em.stable.ema_valence.toFixed(2)} · A:${em.stable.ema_arousal.toFixed(2)} · 判定耗时:${em.timing.llm_ms.toFixed(0)}ms${flags.length ? " · " + escapeHtml(flags.join(" / ")) : ""}${em.error ? "<br/>⚠ API 异常已降级: " + escapeHtml(em.error) : ""}
       `;
-    }
-
-    function appendAssistantStreamBubble() {
-      const feed = document.getElementById("chatFeed");
-      const row = document.createElement("div");
-      row.className = "msg-row assistant";
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.innerHTML = `<span class="typing-caret"></span>`;
-      row.appendChild(bubble);
-      feed.appendChild(row);
-      scrollFeed();
-      return bubble;
     }
 
     async function sendMessage(rawText) {
@@ -1291,8 +1283,8 @@
       isSending = true;
       document.getElementById("btnSend").disabled = true;
 
-      const emotionRefs = appendUserTurn(text);
-      const replyBubble = appendAssistantStreamBubble();
+      appendUserBubble(text);
+      const aiRefs = appendAssistantTurn();
       let replyText = "";
 
       try {
@@ -1321,23 +1313,47 @@
               }
               if (!dataStr) continue;
               const payload = JSON.parse(dataStr);
-              if (evName === "emotion") { fillEmotionPill(emotionRefs, payload); renderMood(payload.stable, payload.raw); scrollFeed(); }
-              else if (evName === "delta") { replyText += payload.token || ""; replyBubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`; scrollFeed(); }
-              else if (evName === "done") { replyBubble.textContent = payload.reply || replyText; if (payload.reply_error) toast("回复接口异常，已降级本地回复"); scrollFeed(); }
+              if (evName === "delta") {
+                replyText += payload.token || "";
+                aiRefs.bubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`;
+                scrollFeed();
+              } else if (evName === "emotion") {
+                if (aiRefs.bubble.querySelector(".typing-caret")) aiRefs.bubble.textContent = replyText;
+                fillEmotionPill(aiRefs, payload);
+                renderMood(payload.stable, payload.raw);
+                scrollFeed();
+              } else if (evName === "done") {
+                aiRefs.bubble.textContent = payload.reply || replyText;
+                if (payload.reply_error) toast("回复接口异常，已降级本地回复");
+                scrollFeed();
+              }
             }
           }
         } else {
           await browserEngine.streamChat(text, {
-            onEmotion: em => { fillEmotionPill(emotionRefs, em); renderMood(em.stable, em.raw); scrollFeed(); },
-            onDelta: tok => { replyText += tok; replyBubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`; scrollFeed(); },
-            onDone: info => { replyBubble.textContent = info.reply || replyText; if (info.reply_error) toast("回复接口异常，已降级本地回复"); scrollFeed(); }
+            onDelta: tok => {
+              replyText += tok;
+              aiRefs.bubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`;
+              scrollFeed();
+            },
+            onEmotion: em => {
+              aiRefs.bubble.textContent = replyText;
+              fillEmotionPill(aiRefs, em);
+              renderMood(em.stable, em.raw);
+              scrollFeed();
+            },
+            onDone: info => {
+              aiRefs.bubble.textContent = info.reply || replyText;
+              if (info.reply_error) toast("回复接口异常，已降级本地回复");
+              scrollFeed();
+            }
           });
         }
-        if (replyBubble.querySelector(".typing-caret")) {
-          replyBubble.textContent = replyText || "我在听呢～";
+        if (aiRefs.bubble.querySelector(".typing-caret")) {
+          aiRefs.bubble.textContent = replyText || "嗯嗯，我在听呢～";
         }
       } catch (err) {
-        replyBubble.textContent = "刚刚网络稍微走神了一下，再发一次试试看呀。";
+        aiRefs.bubble.textContent = "刚刚网络稍微走神了一下，再发一次试试看呀。";
         toast("发送失败: " + err.message);
       } finally {
         isSending = false;

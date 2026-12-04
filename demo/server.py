@@ -37,15 +37,14 @@ from companion_core.emotion import generate_local_companion_reply  # noqa: E402
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 COMPANION_SYSTEM_BASE = (
-    "你是 Momo，一个温柔、真实、细腻的轻量情绪陪伴伙伴。"
-    "回复要自然口语化、简短有温度（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。"
-    "你会根据系统提供的实时稳定情绪状态，柔和地调整共情方式与说话节奏。"
+    "你是 Momo，一个温柔、活泼、有真实情绪表达的轻量陪伴伙伴。"
+    "回复要自然口语化、有生动的情感色彩（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。"
 )
 
 
 class ClassifyRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
-    assistant_prev: str | None = None
+    user_prev: str | None = None
     bypass_cache: bool = False
     bypass_fast_path: bool = False
 
@@ -81,7 +80,7 @@ class RuntimeConfigPatch(BaseModel):
 
 class BenchmarkRequest(BaseModel):
     trajectory: list[str] | None = None
-    repeat_probe: str = "明天就要面试了，好紧张怕发挥不好"
+    repeat_probe: str = "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！"
     repeat_count: int = Field(default=3, ge=1, le=10)
 
 
@@ -94,7 +93,7 @@ class DemoRuntime:
         self.taxonomy = ClusterTaxonomy.from_json_file(self.default_clusters_path)
         self.classifier = EmotionClassifier.from_settings(self.settings, taxonomy=self.taxonomy)
         self.chat_history: deque[dict[str, str]] = deque(maxlen=60)
-        self.last_assistant_message: str | None = None
+        self.last_user_message: str | None = None
 
     def rebuild_provider(self) -> None:
         if self.settings.effective_provider == "api" and self.settings.has_api_key:
@@ -114,21 +113,19 @@ class DemoRuntime:
     def reset_session(self) -> None:
         self.classifier.reset()
         self.chat_history.clear()
-        self.last_assistant_message = None
+        self.last_user_message = None
 
-    def build_reply_messages(self, user_text: str, mood_directive: str) -> list[dict[str, str]]:
-        # Keep system prompt static and append mood directive on the latest turn
-        # so the entire conversation prefix hits provider KV Prefix Cache!
+    def build_reply_messages(self, user_text: str) -> list[dict[str, str]]:
         messages: list[dict[str, str]] = [{"role": "system", "content": COMPANION_SYSTEM_BASE}]
         for msg in self.chat_history:
             messages.append(msg)
-        messages.append({"role": "user", "content": f"{user_text}\n\n{mood_directive}"})
+        messages.append({"role": "user", "content": user_text})
         return messages
 
     def record_turn(self, user_text: str, assistant_reply: str) -> None:
         self.chat_history.append({"role": "user", "content": user_text})
         self.chat_history.append({"role": "assistant", "content": assistant_reply})
-        self.last_assistant_message = assistant_reply
+        self.last_user_message = user_text
 
     def state_payload(self) -> dict[str, Any]:
         return {
@@ -150,7 +147,7 @@ def _sse_frame(event: str, data: dict[str, Any]) -> str:
 
 def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     runtime = DemoRuntime(settings)
-    app = FastAPI(title="companion-core · Momo Emotion Companion", version="0.1.0")
+    app = FastAPI(title="companion-core · Momo Emotion Companion", version="0.2.0")
     app.state.runtime = runtime
 
     @app.get("/", response_class=HTMLResponse)
@@ -175,12 +172,12 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     @app.post("/api/classify")
     async def classify(req: ClassifyRequest) -> dict[str, Any]:
         history_snapshot = list(runtime.chat_history)
-        prev = req.assistant_prev if req.assistant_prev is not None else runtime.last_assistant_message
+        prev = req.user_prev if req.user_prev is not None else runtime.last_user_message
         result = await anyio.to_thread.run_sync(
             lambda: runtime.classifier.classify(
                 req.text,
                 conversation_history=history_snapshot if history_snapshot else None,
-                assistant_prev=prev,
+                user_prev=prev,
                 bypass_cache=req.bypass_cache,
                 bypass_fast_path=req.bypass_fast_path,
             )
@@ -190,22 +187,14 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     @app.post("/api/chat")
     async def chat_once(req: ChatRequest) -> dict[str, Any]:
         cleaned = req.text.strip()
-        history_snapshot = list(runtime.chat_history)
-        emotion_res = await anyio.to_thread.run_sync(
-            lambda: runtime.classifier.classify(
-                cleaned,
-                conversation_history=history_snapshot if history_snapshot else None,
-                assistant_prev=runtime.last_assistant_message,
-                bypass_cache=req.bypass_cache,
-                bypass_fast_path=req.bypass_fast_path,
-            )
-        )
+        history_with_user = list(runtime.chat_history) + [{"role": "user", "content": cleaned}]
 
+        # Phase 1: Generate AI companion reply immediately
         t0 = time.perf_counter()
         reply_error: str | None = None
         provider = runtime.classifier.provider
         if isinstance(provider, OpenAICompatibleProvider):
-            messages = runtime.build_reply_messages(cleaned, emotion_res.mood_directive)
+            messages = runtime.build_reply_messages(cleaned)
             try:
                 chunks = await anyio.to_thread.run_sync(
                     lambda: list(
@@ -224,14 +213,22 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
 
         if not reply_text:
             reply_text = generate_local_companion_reply(
-                text=cleaned,
-                cluster_id=emotion_res.stable.cluster_id,
-                cluster_label=emotion_res.stable_cluster["label"],
-                switched=emotion_res.stable.switched,
-                turn_count=emotion_res.stable.turn_count,
+                user_text=cleaned,
+                turn_count=runtime.classifier.stabilizer.turn_count,
             )
-
         reply_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+        # Phase 2: Immediately classify AI's own reply text with full conversation context
+        emotion_res = await anyio.to_thread.run_sync(
+            lambda: runtime.classifier.classify(
+                reply_text,
+                conversation_history=history_with_user,
+                user_prev=cleaned,
+                bypass_cache=req.bypass_cache,
+                bypass_fast_path=req.bypass_fast_path,
+            )
+        )
+
         runtime.record_turn(cleaned, reply_text)
         return {
             "emotion": emotion_res.to_dict(),
@@ -243,29 +240,17 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     @app.post("/api/chat/stream")
     async def chat_stream(req: ChatRequest) -> StreamingResponse:
         cleaned = req.text.strip()
-        history_snapshot = list(runtime.chat_history)
+        history_with_user = list(runtime.chat_history) + [{"role": "user", "content": cleaned}]
 
         async def event_generator() -> AsyncIterator[str]:
-            # Phase 1: Instant emotion clustering judgment (full history context, judging only latest turn!)
-            emotion_res = await anyio.to_thread.run_sync(
-                lambda: runtime.classifier.classify(
-                    cleaned,
-                    conversation_history=history_snapshot if history_snapshot else None,
-                    assistant_prev=runtime.last_assistant_message,
-                    bypass_cache=req.bypass_cache,
-                    bypass_fast_path=req.bypass_fast_path,
-                )
-            )
-            yield _sse_frame("emotion", emotion_res.to_dict())
-
-            # Phase 2: Stream companion reply steered by the stabilized mood directive
+            # Phase 1: Stream AI companion reply with zero pre-wait
             t_reply = time.perf_counter()
             provider = runtime.classifier.provider
             full_parts: list[str] = []
             reply_error: str | None = None
 
             if isinstance(provider, OpenAICompatibleProvider):
-                messages = runtime.build_reply_messages(cleaned, emotion_res.mood_directive)
+                messages = runtime.build_reply_messages(cleaned)
                 token_q: queue.Queue[tuple[str, Any]] = queue.Queue()
 
                 def _worker() -> None:
@@ -292,14 +277,10 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                     elif kind == "eof":
                         break
 
-            # Graceful local companion reply when in offline mode or if reply API fails
             if not full_parts:
                 fallback_reply = generate_local_companion_reply(
-                    text=cleaned,
-                    cluster_id=emotion_res.stable.cluster_id,
-                    cluster_label=emotion_res.stable_cluster["label"],
-                    switched=emotion_res.stable.switched,
-                    turn_count=emotion_res.stable.turn_count,
+                    user_text=cleaned,
+                    turn_count=runtime.classifier.stabilizer.turn_count,
                 )
                 step = 3
                 for idx in range(0, len(fallback_reply), step):
@@ -309,8 +290,21 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                     await asyncio.sleep(0.018)
 
             reply_text = "".join(full_parts).strip()
-            runtime.record_turn(cleaned, reply_text)
             reply_ms = round((time.perf_counter() - t_reply) * 1000.0, 2)
+
+            # Phase 2: Immediately classify AI's reply text with full context
+            emotion_res = await anyio.to_thread.run_sync(
+                lambda: runtime.classifier.classify(
+                    reply_text,
+                    conversation_history=history_with_user,
+                    user_prev=cleaned,
+                    bypass_cache=req.bypass_cache,
+                    bypass_fast_path=req.bypass_fast_path,
+                )
+            )
+            yield _sse_frame("emotion", emotion_res.to_dict())
+
+            runtime.record_turn(cleaned, reply_text)
             yield _sse_frame(
                 "done",
                 {
