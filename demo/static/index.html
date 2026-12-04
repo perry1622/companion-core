@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Momo · 轻量情绪陪伴 (companion-core)</title>
+  <meta name="description" content="companion-core 轻量化情绪聚类判定与陪伴对话 Release 版本，支持 DeepSeek API 即时接入。" />
+  <style>
+    :root {
+      --bg-base: #fff6f8;
+      --ink: #3a2430;
+      --ink-soft: #6f5362;
+      --ink-muted: #9a7d8b;
+      --rose-50: #fff0f4;
+      --rose-100: #ffe0ea;
+      --rose-200: #ffc5d8;
+      --rose-400: #f47fa6;
+      --rose-500: #e86290;
+      --rose-600: #d64b7b;
+      --peach-200: #ffd8c7;
+      --glass-shell: rgba(255, 255, 255, 0.56);
+      --glass-card: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 252, 253, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-stroke: rgba(232, 130, 165, 0.18);
+      --shadow-shell: 0 24px 64px rgba(198, 102, 138, 0.13), 0 4px 18px rgba(198, 102, 138, 0.06);
+      --shadow-soft: 0 8px 24px rgba(198, 102, 138, 0.09);
+      --mood-tint: rgba(255, 192, 214, 0.48);
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background: linear-gradient(145deg, #fff7f9 0%, #fdecf2 48%, #fdf3ee 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Soft ambient frosted-glass backdrop blobs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.78;
+      transition: background 1.2s ease, transform 1.2s ease;
+    }
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      top: -160px;
+      left: -110px;
+      background: radial-gradient(circle, rgba(255, 184, 210, 0.72), rgba(255, 220, 232, 0.15) 70%);
+      animation: driftA 16s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 480px;
+      height: 480px;
+      bottom: -150px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(255, 206, 188, 0.72), rgba(255, 234, 224, 0.12) 70%);
+      animation: driftB 19s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 360px;
+      height: 360px;
+      top: 38%;
+      right: 16%;
+      background: radial-gradient(circle, var(--mood-tint), rgba(255, 240, 246, 0.05) 72%);
+      animation: driftC 14s ease-in-out infinite alternate;
+    }
+    @keyframes driftA { from { transform: translate(0, 0) scale(1); } to { transform: translate(34px, 24px) scale(1.06); } }
+    @keyframes driftB { from { transform: translate(0, 0) scale(1); } to { transform: translate(-28px, -20px) scale(1.05); } }
+    @keyframes driftC { from { transform: translate(0, 0) scale(0.96); } to { transform: translate(-18px, 26px) scale(1.08); } }
+
+    /* Main Frosted Chat Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: min(860px, 100%);
+      height: min(860px, calc(100vh - 36px));
+      display: flex;
+      flex-direction: column;
+      border-radius: 30px;
+      background: var(--glass-shell);
+      backdrop-filter: blur(28px) saturate(168%);
+      -webkit-backdrop-filter: blur(28px) saturate(168%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--shadow-shell);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      background: rgba(255, 255, 255, 0.42);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ffd2e2 0%, #ffb4ce 52%, #ffc9b8 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 6px 16px rgba(232, 98, 144, 0.22);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .title-group {
+      min-width: 0;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .version-badge {
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(244, 127, 166, 0.14);
+      color: var(--rose-600);
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .glass-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
+      transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.86);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(198, 102, 138, 0.13);
+    }
+    .glass-btn:active { transform: translateY(0); }
+    .glass-btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
+
+    .glass-btn.icon-only {
+      padding: 8px;
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+    }
+    .glass-btn.primary {
+      background: linear-gradient(135deg, #f379a3 0%, #eb5e8f 100%);
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(232, 98, 144, 0.28);
+    }
+    .glass-btn.primary:hover {
+      background: linear-gradient(135deg, #f586ac 0%, #e45084 100%);
+      box-shadow: 0 10px 24px rgba(232, 98, 144, 0.34);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      flex-shrink: 0;
+    }
+    .status-dot.connected {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    }
+
+    /* Chat Area */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+    .chat-feed::-webkit-scrollbar { width: 6px; }
+    .chat-feed::-webkit-scrollbar-thumb {
+      background: rgba(214, 128, 158, 0.25);
+      border-radius: 999px;
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 82%;
+      animation: msgIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .msg-row.assistant {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .bubble {
+      padding: 13px 17px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      letter-spacing: 0.1px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .msg-row.user .bubble {
+      background: linear-gradient(135deg, #f37ca5 0%, #f697a8 100%);
+      color: #fff;
+      border-radius: 20px 20px 6px 20px;
+      box-shadow: 0 10px 24px rgba(235, 102, 148, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .msg-row.assistant .bubble {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--ink);
+      border-radius: 20px 20px 20px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow-soft);
+    }
+    .typing-caret {
+      display: inline-block;
+      width: 6px;
+      height: 14px;
+      margin-left: 3px;
+      border-radius: 3px;
+      background: var(--rose-400);
+      vertical-align: -2px;
+      animation: blink 0.9s infinite;
+    }
+    @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.18; } }
+
+    /* Delicate instant emotion tag under user message */
+    .emotion-tag-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .emotion-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    .emotion-pill:hover { background: rgba(255, 255, 255, 0.92); }
+    .emotion-pill .ms {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+    .emotion-pill .state-flag {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(244, 127, 166, 0.14);
+      color: var(--rose-600);
+    }
+    .emotion-pill .state-flag.hold {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--ink-soft);
+    }
+    .emotion-detail {
+      display: none;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: right;
+      line-height: 1.55;
+    }
+    .emotion-detail.open { display: block; }
+
+    /* Starter prompt chips */
+    .starter-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .starter-chip {
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.56);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--sans);
+    }
+    .starter-chip:hover {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--rose-600);
+      transform: translateY(-1px);
+    }
+
+    /* Bottom Composer Dock */
+    .composer-dock {
+      padding: 12px 20px 18px;
+      flex-shrink: 0;
+    }
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 8px 8px 8px 18px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 10px 28px rgba(198, 102, 138, 0.10);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .composer-box:focus-within {
+      border-color: rgba(244, 127, 166, 0.55);
+      box-shadow: 0 12px 32px rgba(232, 98, 144, 0.16);
+    }
+    .composer-box textarea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      max-height: 112px;
+      padding: 7px 0;
+    }
+    .composer-box textarea::placeholder { color: #b293a1; }
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #f379a3 0%, #e85d8d 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(232, 98, 144, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .send-btn:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 8px 20px rgba(232, 98, 144, 0.36); }
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    /* Frosted Modals & Slide-over Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(72, 36, 52, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
+    }
+    .overlay.open { display: flex; }
+
+    .modal-card {
+      width: min(440px, 100%);
+      border-radius: 26px;
+      background: rgba(255, 252, 253, 0.88);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 60px rgba(170, 74, 112, 0.18);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: msgIn 0.2s ease;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-desc {
+      margin: -4px 0 2px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 500;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .field input[type="text"],
+    .field input[type="password"],
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(232, 130, 165, 0.24);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: var(--mono);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--rose-400);
+      box-shadow: 0 0 0 3px rgba(244, 127, 166, 0.16);
+    }
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
+    .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .check-row input[type="checkbox"] { accent-color: var(--rose-500); }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Slide-over Mood Insights Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(72, 36, 52, 0.18);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
+    }
+    .drawer-overlay.open { display: flex; }
+    .drawer {
+      width: min(400px, 92vw);
+      height: 100%;
+      background: rgba(255, 251, 252, 0.88);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border-left: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: -16px 0 44px rgba(170, 74, 112, 0.14);
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: slideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideLeft { from { transform: translateX(28px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+    .drawer-section {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 18px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .va-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .va-svg {
+      width: 118px;
+      height: 118px;
+      border-radius: 14px;
+      background: rgba(255, 244, 248, 0.72);
+      border: 1px solid rgba(244, 127, 166, 0.22);
+      flex-shrink: 0;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 84px 1fr 38px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(244, 127, 166, 0.12);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .slider-item div { display: flex; justify-content: space-between; }
+    .slider-item span:last-child { font-family: var(--mono); color: var(--ink); }
+    .slider-item input[type="range"] { width: 100%; accent-color: var(--rose-500); }
+
+    .toast {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 252, 253, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 127, 166, 0.35);
+      box-shadow: 0 12px 32px rgba(170, 74, 112, 0.18);
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 0; }
+      .app-shell {
+        width: 100%;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+      }
+      .topbar { padding: 12px 14px; }
+      .chat-feed { padding: 16px 14px 12px; }
+      .composer-dock { padding: 10px 12px 14px; }
+      .msg-row { max-width: 90%; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="identity">
+        <div class="avatar" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 4.5C13.7 4.5 14.9 6.1 14.5 7.8C16.2 7.2 18.1 8.2 18.4 9.9C18.7 11.6 17.4 13.1 15.7 13.3C16.8 14.7 16.4 16.8 14.9 17.7C13.5 18.5 11.7 18 11 16.6C10.3 18 8.5 18.5 7.1 17.7C5.6 16.8 5.2 14.7 6.3 13.3C4.6 13.1 3.3 11.6 3.6 9.9C3.9 8.2 5.8 7.2 7.5 7.8C7.1 6.1 8.3 4.5 10 4.5C10.7 4.5 11.4 4.8 12 5.4C12.6 4.8 13.3 4.5 12 4.5Z" fill="#fff" fill-opacity="0.95"/>
+            <circle cx="11" cy="11.5" r="2.2" fill="#f0729e"/>
+          </svg>
+        </div>
+        <div class="title-group">
+          <h1>Momo <span class="version-badge">v0.1</span></h1>
+          <div id="statusSubtitle" class="subtitle">正在连接轻量情绪引擎...</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnMoodPill" class="glass-btn" title="查看实时情绪分布、惯性参数与聚类配置">
+          <span id="hdrMoodEmoji">😌</span>
+          <span id="hdrMoodLabel">平静</span>
+        </button>
+
+        <button id="btnApiModal" class="glass-btn" title="配置 DeepSeek API Key">
+          <span id="apiDot" class="status-dot"></span>
+          <span>DeepSeek API</span>
+        </button>
+
+        <button id="btnReset" class="glass-btn icon-only" title="清空当前对话并重置情绪">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="chatFeed" class="chat-feed" aria-live="polite"></section>
+
+    <footer class="composer-dock">
+      <div class="composer-box">
+        <textarea id="chatInput" rows="1" placeholder="和 Momo 说点什么吧，每句话都会即时感知情绪..."></textarea>
+        <button id="btnSend" class="send-btn" aria-label="发送消息">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Compact DeepSeek API Modal -->
+  <div id="apiOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="apiModalTitle">接入 DeepSeek API</h2>
+        <button id="btnCloseApi" class="glass-btn icon-only" aria-label="关闭">✕</button>
+      </div>
+      <p class="modal-desc">填入 API Key 后即可启用大模型极速情绪判定与自然陪伴回复；不填也可先用本地离线模式直接体验。</p>
+
+      <div class="field">
+        <label for="inpApiKey">DeepSeek API Key</label>
+        <div class="input-wrap">
+          <input id="inpApiKey" type="password" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off" />
+          <button id="btnToggleKey" class="eye-btn" type="button">显示</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inpBaseUrl">接口地址（OpenAI 兼容 Base URL）</label>
+        <input id="inpBaseUrl" type="text" value="https://api.deepseek.com/v1" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inpEmotionModel">情绪判定模型</label>
+          <input id="inpEmotionModel" type="text" value="deepseekv4flash1017" />
+        </div>
+        <div class="field">
+          <label for="inpReplyModel">陪伴回复模型</label>
+          <input id="inpReplyModel" type="text" value="deepseekv4flash1017" placeholder="留空则同左" />
+        </div>
+      </div>
+
+      <div class="check-row">
+        <label><input id="chkRemember" type="checkbox" checked /> 记住在当前浏览器（打开即用）</label>
+        <label><input id="chkUltraFast" type="checkbox" checked /> 极速 2 字段判定</label>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btnUseLocal" class="glass-btn" type="button">切回离线体验</button>
+        <button id="btnSaveApi" class="glass-btn primary" type="button">连接并测试</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mood Insights & Advanced Drawer -->
+  <div id="drawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="drawer">
+      <div class="modal-head">
+        <h2 id="drawerTitle">实时情绪聚类状态</h2>
+        <button id="btnCloseDrawer" class="glass-btn icon-only" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="sec-title">
+          <span>情绪惯性坐标（Valence · Arousal）</span>
+          <span id="vaCoords" style="font-family:var(--mono);font-weight:500">V:+0.05 A:0.25</span>
+        </div>
+        <div class="va-row">
+          <div>
+            <div style="font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px;">
+              <span id="drwEmoji">😌</span>
+              <span id="drwLabel">平静</span>
+            </div>
+            <div id="drwMeta" style="font-size:12px;color:var(--ink-muted);margin-top:6px;line-height:1.5">
+              聚类 ID: calm<br/>待切换趋势: 稳定
+            </div>
+          </div>
+          <svg class="va-svg" viewBox="-110 -110 220 220" aria-label="情绪效价唤醒坐标">
+            <line x1="-96" y1="0" x2="96" y2="0" stroke="rgba(214,75,123,0.18)" stroke-dasharray="3,3" />
+            <line x1="0" y1="-96" x2="0" y2="96" stroke="rgba(214,75,123,0.18)" stroke-dasharray="3,3" />
+            <circle cx="0" cy="0" r="82" fill="none" stroke="rgba(214,75,123,0.14)" />
+            <text x="58" y="-5" fill="#9a7d8b" font-size="9">+V 积极</text>
+            <text x="-94" y="-5" fill="#9a7d8b" font-size="9">-V 消极</text>
+            <text x="4" y="-86" fill="#9a7d8b" font-size="9">+A 高唤醒</text>
+            <circle id="dotRaw" cx="4" cy="45" r="7" fill="none" stroke="#f47fa6" stroke-width="2" />
+            <circle id="dotStable" cx="4" cy="45" r="6" fill="#e86290" />
+          </svg>
+        </div>
+        <div id="scoreBars" style="display:flex;flex-direction:column;gap:7px;margin-top:4px;"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="sec-title">
+          <span>防抖惯性微调</span>
+          <button id="btnRunBench" class="glass-btn" style="padding:4px 10px;font-size:11.5px;">测速 & 一致性</button>
+        </div>
+        <div class="slider-item">
+          <div><span>情绪惯性 Inertia</span><span id="valInertia">0.55</span></div>
+          <input id="rngInertia" type="range" min="0" max="0.9" step="0.05" value="0.55" />
+        </div>
+        <div class="slider-item">
+          <div><span>切换迟滞 Margin</span><span id="valMargin">0.12</span></div>
+          <input id="rngMargin" type="range" min="0" max="0.4" step="0.02" value="0.12" />
+        </div>
+        <div class="slider-item">
+          <div><span>强情绪即时直切</span><span id="valStrong">0.86</span></div>
+          <input id="rngStrong" type="range" min="0.6" max="0.98" step="0.02" value="0.86" />
+        </div>
+        <div id="benchBox" style="display:none;font-size:11.5px;font-family:var(--mono);color:var(--ink-soft);background:rgba(255,240,245,0.8);border-radius:12px;padding:8px 10px;line-height:1.6;"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="sec-title">
+          <span>可配置聚类表 JSON（热更新）</span>
+          <button id="btnResetClusters" class="glass-btn" style="padding:4px 10px;font-size:11.5px;">恢复默认</button>
+        </div>
+        <div class="field">
+          <textarea id="clustersEditor" rows="9" spellcheck="false"></textarea>
+        </div>
+        <button id="btnApplyClusters" class="glass-btn primary" style="justify-content:center;">应用聚类配置</button>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "companion_core_api_cfg_v1";
+    const REASON_ZH = {
+      initial_turn: "首轮识别",
+      initial_default: "默认平静",
+      initial_low_conf: "低置信保持",
+      reinforced: "情绪延续",
+      strong_override: "强情绪直切",
+      score_margin: "趋势切换",
+      confirmed_shift: "多轮确认切换",
+      hold_low_conf: "短词防抖保持",
+      hold_inertia: "惯性平滑保持",
+      snapshot: "当前状态"
+    };
+
+    const STARTERS = [
+      "明天就要答辩了，心里一直慌慌的怕来不及",
+      "哇！！刚刚收到消息直接通过了，太开心啦",
+      "加班到麻木，累死了完全不想动",
+      "有你陪我聊会儿真好，谢谢你呀"
+    ];
+
+    let appState = null;
+    let isSending = false;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function apiJson(url, opts = {}) {
+      const resp = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...opts
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+      return data;
+    }
+
+    function hexToSoftRgba(hex, alpha = 0.42) {
+      const h = (hex || "#f47fa6").replace("#", "");
+      if (h.length !== 6) return `rgba(255, 192, 214, ${alpha})`;
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function syncUIState(state) {
+      appState = state;
+      const isApi = state.provider.startsWith("api");
+      const dot = document.getElementById("apiDot");
+      dot.className = "status-dot" + (isApi ? " connected" : "");
+      document.getElementById("statusSubtitle").textContent = isApi
+        ? `DeepSeek 已连接 · ${state.model}`
+        : "离线轻量体验中 · 点击右上角可接入 DeepSeek API";
+
+      document.getElementById("inpBaseUrl").value = state.settings.base_url;
+      document.getElementById("inpEmotionModel").value = state.settings.model;
+      document.getElementById("inpReplyModel").value = state.settings.reply_model || state.settings.model;
+      document.getElementById("chkUltraFast").checked = !!state.settings.ultra_fast;
+
+      const sc = state.stabilizer_config;
+      document.getElementById("rngInertia").value = sc.inertia;
+      document.getElementById("valInertia").textContent = sc.inertia.toFixed(2);
+      document.getElementById("rngMargin").value = sc.switch_margin;
+      document.getElementById("valMargin").textContent = sc.switch_margin.toFixed(2);
+      document.getElementById("rngStrong").value = sc.strong_override_confidence;
+      document.getElementById("valStrong").textContent = sc.strong_override_confidence.toFixed(2);
+
+      document.getElementById("clustersEditor").value = JSON.stringify(state.taxonomy, null, 2);
+      renderMood(state.mood_state, null);
+    }
+
+    function renderMood(mood, raw) {
+      if (!appState) return;
+      const byId = Object.fromEntries(appState.taxonomy.clusters.map(c => [c.id, c]));
+      const active = byId[mood.cluster_id] || appState.taxonomy.clusters[0];
+
+      document.getElementById("hdrMoodEmoji").textContent = active.emoji;
+      document.getElementById("hdrMoodLabel").textContent = active.label;
+      document.getElementById("drwEmoji").textContent = active.emoji;
+      document.getElementById("drwLabel").textContent = active.label;
+      document.getElementById("drwLabel").style.color = active.color;
+
+      const pendingTxt = mood.pending_cluster_id
+        ? `${byId[mood.pending_cluster_id]?.label || mood.pending_cluster_id} (${mood.pending_streak}轮)`
+        : "稳定";
+      document.getElementById("drwMeta").innerHTML =
+        `聚类 ID: <code>${escapeHtml(active.id)}</code><br/>待切换趋势: ${escapeHtml(pendingTxt)}`;
+      document.getElementById("vaCoords").textContent =
+        `V:${mood.ema_valence >= 0 ? "+" : ""}${mood.ema_valence.toFixed(2)} A:${mood.ema_arousal.toFixed(2)}`;
+
+      // Subtle ambient orb mood tint
+      document.documentElement.style.setProperty("--mood-tint", hexToSoftRgba(active.color, 0.32));
+
+      const sx = Math.max(-88, Math.min(88, mood.ema_valence * 88));
+      const sy = Math.max(-88, Math.min(88, (0.5 - mood.ema_arousal) * 176));
+      const dotStable = document.getElementById("dotStable");
+      dotStable.setAttribute("cx", sx.toFixed(1));
+      dotStable.setAttribute("cy", sy.toFixed(1));
+      dotStable.setAttribute("fill", active.color);
+
+      if (raw) {
+        const rx = Math.max(-88, Math.min(88, raw.valence * 88));
+        const ry = Math.max(-88, Math.min(88, (0.5 - raw.arousal) * 176));
+        const dotRaw = document.getElementById("dotRaw");
+        dotRaw.setAttribute("cx", rx.toFixed(1));
+        dotRaw.setAttribute("cy", ry.toFixed(1));
+      }
+
+      const entries = Object.entries(mood.scores).sort((a, b) => b[1] - a[1]);
+      document.getElementById("scoreBars").innerHTML = entries.map(([cid, score]) => {
+        const spec = byId[cid] || { emoji: "•", label: cid, color: "#f47fa6" };
+        const pct = Math.round(score * 100);
+        const bold = cid === mood.cluster_id ? "font-weight:700;color:var(--ink)" : "color:var(--ink-muted)";
+        return `
+          <div class="bar-row" style="${bold}">
+            <span>${spec.emoji} ${escapeHtml(spec.label)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${spec.color}"></div></div>
+            <span style="text-align:right;font-family:var(--mono)">${pct}%</span>
+          </div>`;
+      }).join("");
+    }
+
+    function scrollFeed() {
+      const feed = document.getElementById("chatFeed");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function renderWelcome() {
+      const feed = document.getElementById("chatFeed");
+      feed.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "msg-row assistant";
+      row.innerHTML = `
+        <div class="bubble">嗨，我是 Momo 🌸<br/>你可以像平时聊天一样跟我说任何事，我会在回复前即时感知你的情绪变化并温柔接住你。想直接测试 DeepSeek 模型，点右上角「DeepSeek API」放一下 Key 就好。</div>
+        <div class="starter-wrap" id="starterWrap">
+          ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
+        </div>
+      `;
+      feed.appendChild(row);
+      row.querySelectorAll(".starter-chip").forEach(btn => {
+        btn.addEventListener("click", () => sendMessage(btn.dataset.text));
+      });
+    }
+
+    function appendUserTurn(text) {
+      const starters = document.getElementById("starterWrap");
+      if (starters) starters.remove();
+
+      const feed = document.getElementById("chatFeed");
+      const row = document.createElement("div");
+      row.className = "msg-row user";
+      row.innerHTML = `
+        <div class="bubble">${escapeHtml(text)}</div>
+        <div class="emotion-tag-wrap">
+          <div class="emotion-pill" title="点击展开瞬时 Raw 与惯性 Stable 判定详情">
+            <span class="ms">感知情绪中...</span>
+          </div>
+          <div class="emotion-detail"></div>
+        </div>
+      `;
+      const pill = row.querySelector(".emotion-pill");
+      const detail = row.querySelector(".emotion-detail");
+      pill.addEventListener("click", () => detail.classList.toggle("open"));
+      feed.appendChild(row);
+      scrollFeed();
+      return { pill, detail };
+    }
+
+    function fillEmotionPill(refs, em) {
+      const reason = REASON_ZH[em.stable.switch_reason] || em.stable.switch_reason;
+      const flags = [];
+      if (em.timing.fast_path) flags.push("fast-path");
+      if (em.timing.cache_hit) flags.push("cache");
+      if (em.usage.cached_tokens > 0) flags.push(`KV:${em.usage.cached_tokens}`);
+
+      refs.pill.innerHTML = `
+        <span>${em.stable_cluster.emoji}</span>
+        <strong style="color:${em.stable_cluster.color}">${escapeHtml(em.stable_cluster.label)}</strong>
+        <span class="state-flag ${em.stable.switched ? "" : "hold"}">${escapeHtml(reason)}</span>
+        <span class="ms">${em.timing.total_ms.toFixed(0)}ms</span>
+      `;
+      refs.detail.innerHTML = `
+        瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}%) → 稳定 Stable: ${escapeHtml(em.stable.cluster_id)}<br/>
+        V:${em.stable.ema_valence >= 0 ? "+" : ""}${em.stable.ema_valence.toFixed(2)} · A:${em.stable.ema_arousal.toFixed(2)} · LLM:${em.timing.llm_ms.toFixed(0)}ms${flags.length ? " · " + escapeHtml(flags.join(" / ")) : ""}${em.error ? "<br/>⚠ API 异常已降级: " + escapeHtml(em.error) : ""}
+      `;
+    }
+
+    function appendAssistantStreamBubble() {
+      const feed = document.getElementById("chatFeed");
+      const row = document.createElement("div");
+      row.className = "msg-row assistant";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.innerHTML = `<span class="typing-caret"></span>`;
+      row.appendChild(bubble);
+      feed.appendChild(row);
+      scrollFeed();
+      return bubble;
+    }
+
+    async function sendMessage(rawText) {
+      const text = rawText.trim();
+      if (!text || isSending) return;
+      isSending = true;
+      document.getElementById("btnSend").disabled = true;
+
+      const emotionRefs = appendUserTurn(text);
+      const replyBubble = appendAssistantStreamBubble();
+      let replyText = "";
+
+      try {
+        const resp = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          let sep;
+          while ((sep = buffer.indexOf("\n\n")) !== -1) {
+            const block = buffer.slice(0, sep);
+            buffer = buffer.slice(sep + 2);
+            let evName = "message";
+            let dataStr = "";
+            for (const line of block.split("\n")) {
+              if (line.startsWith("event:")) evName = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            const payload = JSON.parse(dataStr);
+
+            if (evName === "emotion") {
+              fillEmotionPill(emotionRefs, payload);
+              renderMood(payload.stable, payload.raw);
+              scrollFeed();
+            } else if (evName === "delta") {
+              replyText += payload.token || "";
+              replyBubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`;
+              scrollFeed();
+            } else if (evName === "done") {
+              replyBubble.textContent = payload.reply || replyText;
+              if (payload.reply_error) {
+                toast("回复接口异常，已降级为本地陪伴回复");
+              }
+              scrollFeed();
+            }
+          }
+        }
+        if (replyBubble.querySelector(".typing-caret")) {
+          replyBubble.textContent = replyText || "我在听呢～";
+        }
+      } catch (err) {
+        replyBubble.textContent = "刚刚网络稍微走神了一下，再发一次试试看呀。";
+        toast("发送失败: " + err.message);
+      } finally {
+        isSending = false;
+        document.getElementById("btnSend").disabled = false;
+        document.getElementById("chatInput").focus();
+      }
+    }
+
+    // Composer input handling
+    const chatInput = document.getElementById("chatInput");
+    function resizeInput() {
+      chatInput.style.height = "auto";
+      chatInput.style.height = Math.min(chatInput.scrollHeight, 112) + "px";
+    }
+    chatInput.addEventListener("input", resizeInput);
+    chatInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        const val = chatInput.value;
+        chatInput.value = "";
+        resizeInput();
+        sendMessage(val);
+      }
+    });
+    document.getElementById("btnSend").addEventListener("click", () => {
+      const val = chatInput.value;
+      chatInput.value = "";
+      resizeInput();
+      sendMessage(val);
+    });
+
+    // Modals & Drawer controls
+    const apiOverlay = document.getElementById("apiOverlay");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+
+    document.getElementById("btnApiModal").addEventListener("click", () => apiOverlay.classList.add("open"));
+    document.getElementById("btnCloseApi").addEventListener("click", () => apiOverlay.classList.remove("open"));
+    apiOverlay.addEventListener("click", e => { if (e.target === apiOverlay) apiOverlay.classList.remove("open"); });
+
+    document.getElementById("btnMoodPill").addEventListener("click", () => drawerOverlay.classList.add("open"));
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => drawerOverlay.classList.remove("open"));
+    drawerOverlay.addEventListener("click", e => { if (e.target === drawerOverlay) drawerOverlay.classList.remove("open"); });
+
+    document.getElementById("btnToggleKey").addEventListener("click", () => {
+      const inp = document.getElementById("inpApiKey");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      document.getElementById("btnToggleKey").textContent = show ? "隐藏" : "显示";
+    });
+
+    document.getElementById("btnSaveApi").addEventListener("click", async () => {
+      const btn = document.getElementById("btnSaveApi");
+      const apiKey = document.getElementById("inpApiKey").value.trim();
+      const baseUrl = document.getElementById("inpBaseUrl").value.trim();
+      const model = document.getElementById("inpEmotionModel").value.trim() || "deepseekv4flash1017";
+      const replyModel = document.getElementById("inpReplyModel").value.trim() || model;
+      const ultraFast = document.getElementById("chkUltraFast").checked;
+
+      if (!apiKey && !appState?.settings?.has_api_key) {
+        toast("请先粘贴你的 DeepSeek API Key");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "连接测试中...";
+      try {
+        const patch = {
+          provider: "api",
+          base_url: baseUrl,
+          model,
+          reply_model: replyModel,
+          ultra_fast: ultraFast
+        };
+        if (apiKey) patch.api_key = apiKey;
+
+        const st = await apiJson("/api/config", { method: "PUT", body: JSON.stringify(patch) });
+        const warm = await apiJson("/api/warmup", { method: "POST" });
+        syncUIState(st);
+
+        if (document.getElementById("chkRemember").checked) {
+          const saved = { baseUrl, model, replyModel, ultraFast };
+          if (apiKey) saved.apiKey = apiKey;
+          else {
+            try {
+              const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+              if (prev.apiKey) saved.apiKey = prev.apiKey;
+            } catch {}
+          }
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+
+        apiOverlay.classList.remove("open");
+        toast(`DeepSeek 连接成功 · 预热耗时 ${warm.latency_ms}ms`);
+      } catch (err) {
+        toast("连接失败: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "连接并测试";
+      }
+    });
+
+    document.getElementById("btnUseLocal").addEventListener("click", async () => {
+      try {
+        const st = await apiJson("/api/config", {
+          method: "PUT",
+          body: JSON.stringify({ provider: "local", clear_api_key: true })
+        });
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById("inpApiKey").value = "";
+        syncUIState(st);
+        apiOverlay.classList.remove("open");
+        toast("已切换为离线轻量体验模式");
+      } catch (err) {
+        toast("切换失败: " + err.message);
+      }
+    });
+
+    document.getElementById("btnReset").addEventListener("click", async () => {
+      const data = await apiJson("/api/reset", { method: "POST" });
+      renderWelcome();
+      renderMood(data.mood_state, null);
+      toast("已开启一段新对话");
+    });
+
+    // Live stabilizer sliders
+    let sliderTimer = null;
+    function syncSliders() {
+      const inertia = parseFloat(document.getElementById("rngInertia").value);
+      const margin = parseFloat(document.getElementById("rngMargin").value);
+      const strong = parseFloat(document.getElementById("rngStrong").value);
+      document.getElementById("valInertia").textContent = inertia.toFixed(2);
+      document.getElementById("valMargin").textContent = margin.toFixed(2);
+      document.getElementById("valStrong").textContent = strong.toFixed(2);
+
+      clearTimeout(sliderTimer);
+      sliderTimer = setTimeout(async () => {
+        try {
+          const st = await apiJson("/api/config", {
+            method: "PUT",
+            body: JSON.stringify({
+              stabilizer: { inertia, switch_margin: margin, strong_override_confidence: strong }
+            })
+          });
+          appState = st;
+        } catch (err) {
+          toast("惯性参数保存失败: " + err.message);
+        }
+      }, 160);
+    }
+    ["rngInertia", "rngMargin", "rngStrong"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncSliders);
+    });
+
+    document.getElementById("btnRunBench").addEventListener("click", async () => {
+      const btn = document.getElementById("btnRunBench");
+      const box = document.getElementById("benchBox");
+      btn.disabled = true;
+      box.style.display = "block";
+      box.textContent = "正在运行多轮防抖与重复一致性测速...";
+      try {
+        const rep = await apiJson("/api/benchmark", { method: "POST", body: JSON.stringify({ repeat_count: 3 }) });
+        const s = rep.summary;
+        box.innerHTML =
+          `模型: ${escapeHtml(rep.model)}<br/>` +
+          `延迟: Avg ${s.avg_ms}ms · P50 ${s.p50_ms}ms · P95 ${s.p95_ms}ms<br/>` +
+          `重复一致性: <strong>${(s.consistency_rate * 100).toFixed(0)}%</strong> (${escapeHtml(s.repeat_labels.join("/"))})`;
+      } catch (err) {
+        box.textContent = "测速失败: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("btnApplyClusters").addEventListener("click", async () => {
+      try {
+        const parsed = JSON.parse(document.getElementById("clustersEditor").value);
+        const st = await apiJson("/api/clusters", { method: "PUT", body: JSON.stringify(parsed) });
+        syncUIState(st);
+        toast(`已热更新 ${st.taxonomy.clusters.length} 个情绪聚类`);
+      } catch (err) {
+        toast("聚类 JSON 无效: " + err.message);
+      }
+    });
+
+    document.getElementById("btnResetClusters").addEventListener("click", async () => {
+      const st = await apiJson("/api/clusters/reset", { method: "POST" });
+      syncUIState(st);
+      renderWelcome();
+      toast("已恢复默认情绪聚类表");
+    });
+
+    // Auto-hydrate saved DeepSeek config from browser localStorage on startup
+    async function boot() {
+      renderWelcome();
+      try {
+        let st = await apiJson("/api/state");
+        const rawSaved = localStorage.getItem(STORAGE_KEY);
+        if (rawSaved && !st.settings.has_api_key) {
+          try {
+            const saved = JSON.parse(rawSaved);
+            if (saved.apiKey) {
+              document.getElementById("inpApiKey").value = saved.apiKey;
+              st = await apiJson("/api/config", {
+                method: "PUT",
+                body: JSON.stringify({
+                  provider: "api",
+                  api_key: saved.apiKey,
+                  base_url: saved.baseUrl || st.settings.base_url,
+                  model: saved.model || st.settings.model,
+                  reply_model: saved.replyModel || saved.model || st.settings.model,
+                  ultra_fast: saved.ultraFast !== false
+                })
+              });
+            }
+          } catch {}
+        }
+        syncUIState(st);
+      } catch (err) {
+        toast("初始化失败: " + err.message);
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

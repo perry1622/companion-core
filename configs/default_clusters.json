@@ -1,0 +1,102 @@
+{
+  "version": "1.0",
+  "default_cluster_id": "calm",
+  "clusters": [
+    {
+      "id": "calm",
+      "label": "平静",
+      "description": "情绪平稳、日常陈述、简短礼貌回应或无明显情感倾向",
+      "examples": ["嗯好的", "刚吃完晚饭", "明天几点开会"],
+      "aliases": ["neutral", "peaceful", "平稳", "中性", "正常"],
+      "keywords": ["好的", "收到", "明白", "还行", "一般", "吃完了", "在干嘛", "知道了"],
+      "valence": 0.05,
+      "arousal": 0.25,
+      "color": "#64748b",
+      "emoji": "😌"
+    },
+    {
+      "id": "joy",
+      "label": "愉悦",
+      "description": "开心、兴奋、有成就感、惊喜或轻松幽默",
+      "examples": ["太好了终于通过了！", "哈哈笑死我了", "今天超顺利"],
+      "aliases": ["happy", "excited", "delighted", "开心", "高兴", "兴奋", "惊喜"],
+      "keywords": ["开心", "高兴", "太好了", "太棒了", "哈哈", "顺利", "爽", "绝了", "nice", "好耶", "通过了", "赢了"],
+      "valence": 0.85,
+      "arousal": 0.75,
+      "color": "#f59e0b",
+      "emoji": "😄"
+    },
+    {
+      "id": "affection",
+      "label": "亲昵依恋",
+      "description": "表达想念、撒娇、感谢陪伴、信任或温柔亲近",
+      "examples": ["有你真好", "好想你呀", "陪我聊会儿嘛"],
+      "aliases": ["warm", "love", "attached", "温暖", "想念", "依恋", "撒娇", "感动"],
+      "keywords": ["想你", "有你真好", "陪我", "喜欢你", "抱抱", "谢谢你", "爱你", "温柔", "晚安呀", "贴贴"],
+      "valence": 0.8,
+      "arousal": 0.45,
+      "color": "#ec4899",
+      "emoji": "🥰"
+    },
+    {
+      "id": "anxious",
+      "label": "焦虑紧绷",
+      "description": "担心、紧张、害怕出错、催促或压力过大",
+      "examples": ["怎么办来不及了", "明天面试好紧张", "心里一直慌慌的"],
+      "aliases": ["nervous", "worried", "stressed", "焦虑", "紧张", "担心", "慌张"],
+      "keywords": ["焦虑", "紧张", "担心", "怎么办", "来不及", "慌", "害怕", "压力", "崩溃", "deadline", "ddl", "完蛋"],
+      "valence": -0.55,
+      "arousal": 0.8,
+      "color": "#8b5cf6",
+      "emoji": "😰"
+    },
+    {
+      "id": "down",
+      "label": "低落委屈",
+      "description": "难过、失落、孤独、自我怀疑或感到委屈",
+      "examples": ["感觉自己什么都做不好", "有点想哭", "好像没人理解我"],
+      "aliases": ["sad", "depressed", "lonely", "upset", "难过", "失落", "委屈", "伤心", "沮丧"],
+      "keywords": ["难过", "伤心", "委屈", "想哭", "失落", "孤独", "孤单", "emo", "没用", "讨厌自己", "好惨", "心累"],
+      "valence": -0.75,
+      "arousal": 0.3,
+      "color": "#3b82f6",
+      "emoji": "😔"
+    },
+    {
+      "id": "angry",
+      "label": "烦躁生气",
+      "description": "愤怒、不满、被冒犯、强烈吐槽或不耐烦",
+      "examples": ["气死我了凭什么这样", "真的受够了", "烦死了别催了"],
+      "aliases": ["mad", "frustrated", "annoyed", "愤怒", "生气", "烦躁", "不爽", "无语"],
+      "keywords": ["气死", "生气", "烦死", "受够", "凭什么", "离谱", "无语", "滚", "讨厌", "烂透", "破系统", "操蛋"],
+      "valence": -0.8,
+      "arousal": 0.85,
+      "color": "#ef4444",
+      "emoji": "😤"
+    },
+    {
+      "id": "tired",
+      "label": "疲惫倦怠",
+      "description": "身体或精神疲惫、困倦、精力耗尽、麻木想躺平",
+      "examples": ["累死了不想动", "加班到麻木", "困得睁不开眼"],
+      "aliases": ["exhausted", "sleepy", "burnout", "累", "困", "疲惫", "倦怠", "躺平"],
+      "keywords": ["累死", "好累", "太累", "好困", "困死", "加班", "熬夜", "躺平", "麻木", "没电", "不想动", "撑不住"],
+      "valence": -0.35,
+      "arousal": 0.15,
+      "color": "#14b8a6",
+      "emoji": "🥱"
+    },
+    {
+      "id": "confused",
+      "label": "困惑犹豫",
+      "description": "迷茫、纠结、不知所措或反复权衡拿不定主意",
+      "examples": ["我不知道该怎么选", "这到底是什么意思", "好纠结要不要去"],
+      "aliases": ["uncertain", "hesitant", "puzzled", "困惑", "迷茫", "纠结", "犹豫"],
+      "keywords": ["纠结", "迷茫", "不知道", "怎么选", "犹豫", "搞不懂", "困惑", "要不要", "到底", "为什么会这样"],
+      "valence": -0.15,
+      "arousal": 0.45,
+      "color": "#06b6d4",
+      "emoji": "🤔"
+    }
+  ]
+}
