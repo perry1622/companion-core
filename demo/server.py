@@ -154,6 +154,14 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
     async def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
+    @app.get("/assets/{asset_path:path}")
+    async def serve_asset(asset_path: str) -> FileResponse:
+        assets_root = (STATIC_DIR / "assets").resolve()
+        target = (assets_root / asset_path).resolve()
+        if not str(target).startswith(str(assets_root)) or not target.is_file():
+            raise HTTPException(status_code=404, detail="Asset not found")
+        return FileResponse(target, headers={"Cache-Control": "public, max-age=86400"})
+
     @app.get("/api/health")
     async def health() -> dict[str, Any]:
         return {

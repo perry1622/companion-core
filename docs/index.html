@@ -356,6 +356,10 @@
       body { padding: 0; }
       .app-shell { width: 100%; height: 100dvh; border-radius: 0; border: none; }
       .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
+      .whale-dock { padding: 8px 12px; gap: 10px; }
+      .whale-visual-wrap { width: 82px; height: 66px; border-radius: 16px; }
+      .whale-sprite { width: 78px; height: 62px; }
+      .whale-desc { display: none; }
       .chat-feed { padding: 14px 12px 10px; }
       .composer-dock { padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
       .msg-row { max-width: 90%; }
@@ -381,7 +385,7 @@
           </svg>
         </div>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.2.0</span></h1>
+          <h1>Momo <span class="version-badge">v0.3.0</span></h1>
           <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
@@ -404,6 +408,30 @@
         </button>
       </div>
     </header>
+
+    <!-- Animated Chibi Pixel Whale Companion Stage -->
+    <section id="whaleDock" class="whale-dock" aria-label="小大肥鱼动态情绪形象">
+      <div class="whale-left">
+        <div id="whaleStage" class="whale-visual-wrap" data-emotion="calm" title="戳一下小大肥鱼互动～">
+          <img id="whaleSprite" class="whale-sprite" src="assets/whale/calm/frame_01.png" alt="Q版像素小鲸鱼" />
+        </div>
+        <div class="whale-info">
+          <div class="whale-title-row">
+            <span id="whaleCaption">😌 平静 · 轻缓漂浮</span>
+            <span id="whaleFrameCounter" class="whale-frame-pill">01/06</span>
+          </div>
+          <div id="whaleDesc" class="whale-desc">Momo 的 Q 版像素小鲸鱼，随 AI 回复情绪自动切换 6 帧流畅动作</div>
+          <div class="whale-controls">
+            <button class="whale-emo-btn active" type="button" data-whale="calm">😌 平静</button>
+            <button class="whale-emo-btn" type="button" data-whale="joy">😄 喜悦</button>
+            <button class="whale-emo-btn" type="button" data-whale="warm">🥰 温暖</button>
+            <button class="whale-emo-btn" type="button" data-whale="sad">🥺 低落</button>
+            <button class="whale-emo-btn" type="button" data-whale="angry">😤 生气</button>
+          </div>
+        </div>
+      </div>
+      <button id="btnToggleWhale" class="whale-toggle-btn" type="button" title="收起或展开小鲸鱼形象">收起</button>
+    </section>
 
     <section id="chatFeed" class="chat-feed" aria-live="polite"></section>
 
@@ -1553,6 +1581,166 @@
       renderWelcome();
       toast("已恢复默认情绪聚类表");
     });
+
+    // Animated 6-Frame Chibi Pixel Whale Companion Engine (compatible with window.WhaleCompanion)
+    const WhaleCompanion = (() => {
+      const STATES = {
+        calm:  { caption: "😌 平静 · 轻缓漂浮", desc: "轻缓呼吸与柔和眨眼，安静陪伴在你身边", duration: 1200, loops: 0 },
+        joy:   { caption: "😄 喜悦 · 开心雀跃", desc: "开心弹跳、摇尾巴并冒出金色小星星！", duration: 660, loops: 2 },
+        warm:  { caption: "🥰 温暖 · 抱抱爱心", desc: "抱着粉嫩小心心脸红贴贴，传递温暖陪伴", duration: 880, loops: 0 },
+        sad:   { caption: "🥺 低落 · 心疼雨滴", desc: "垂眸伴随柔和蓝雨滴，流露心疼与委屈", duration: 1200, loops: 0 },
+        angry: { caption: "😤 生气 · 傲娇炸毛", desc: "鼓起腮帮气鼓鼓摇晃，闪现红怒气符号！", duration: 640, loops: 3 }
+      };
+      const CLUSTER_TO_WHALE = {
+        calm: "calm",
+        curious: "calm",
+        happy: "joy",
+        joy: "joy",
+        affectionate: "warm",
+        affection: "warm",
+        shy: "warm",
+        warm: "warm",
+        sad: "sad",
+        caring: "sad",
+        down: "sad",
+        pouting: "angry",
+        angry: "angry"
+      };
+      const LABEL_MAP = {
+        "平静": "calm", "平静温和": "calm", "好奇": "calm", "好奇惊讶": "calm",
+        "喜悦": "joy", "开心": "joy", "开心雀跃": "joy", "愉悦": "joy",
+        "温暖": "warm", "拥抱": "warm", "温柔亲昵": "warm", "害羞脸红": "warm", "害羞": "warm",
+        "悲伤": "sad", "低落": "sad", "委屈低落": "sad", "担心关切": "sad", "心疼": "sad",
+        "愤怒": "angry", "生气": "angry", "傲娇生气": "angry"
+      };
+
+      const img = document.getElementById("whaleSprite");
+      const stage = document.getElementById("whaleStage");
+      const captionEl = document.getElementById("whaleCaption");
+      const descEl = document.getElementById("whaleDesc");
+      const counterEl = document.getElementById("whaleFrameCounter");
+      const btns = Array.from(document.querySelectorAll(".whale-emo-btn"));
+
+      let emotion = "calm";
+      let frame = 0;
+      let timer = null;
+      let paused = false;
+      let cycle = 0;
+
+      const framePath = (key, n) => `assets/whale/${key}/frame_${String(n).padStart(2, "0")}.png`;
+
+      function stop() {
+        if (timer) { clearTimeout(timer); timer = null; }
+      }
+
+      function renderFrame(n) {
+        frame = n;
+        img.src = framePath(emotion, frame + 1);
+        counterEl.textContent = `${String(frame + 1).padStart(2, "0")}/06`;
+      }
+
+      function tick() {
+        if (paused) return;
+        const cfg = STATES[emotion];
+        if (frame < 5) {
+          renderFrame(frame + 1);
+          timer = setTimeout(tick, cfg.duration / 6);
+          return;
+        }
+        cycle += 1;
+        if (cfg.loops && cycle >= cfg.loops) {
+          renderFrame(0);
+          timer = setTimeout(() => { cycle = 0; tick(); }, Math.max(680, cfg.duration * 0.85));
+          return;
+        }
+        renderFrame(0);
+        timer = setTimeout(tick, cfg.duration / 6);
+      }
+
+      function play() {
+        stop();
+        paused = false;
+        timer = setTimeout(tick, STATES[emotion].duration / 6);
+      }
+
+      function setEmotion(key, { forceRestart = false } = {}) {
+        const mapped = STATES[key] ? key : (CLUSTER_TO_WHALE[key] || "calm");
+        if (mapped === emotion && !forceRestart && timer) return;
+        emotion = mapped;
+        cycle = 0;
+        renderFrame(0);
+        stage.dataset.emotion = emotion;
+        const s = STATES[emotion];
+        captionEl.textContent = s.caption;
+        descEl.textContent = s.desc;
+        img.alt = s.caption + "的Q版像素小鲸鱼";
+        btns.forEach(b => b.classList.toggle("active", b.dataset.whale === emotion));
+        if (!paused) play();
+      }
+
+      function setEmotionFromCluster(clusterId, clusterLabel) {
+        const target = CLUSTER_TO_WHALE[clusterId] || LABEL_MAP[clusterLabel] || "calm";
+        setEmotion(target, { forceRestart: true });
+      }
+
+      function setEmotionFromLabel(label) {
+        setEmotion(STATES[label] ? label : (LABEL_MAP[label] || CLUSTER_TO_WHALE[label] || "calm"), { forceRestart: true });
+      }
+
+      // Click emotion preview pills
+      btns.forEach(b => b.addEventListener("click", () => {
+        setEmotion(b.dataset.whale, { forceRestart: true });
+        stage.classList.remove("poked");
+        void stage.offsetWidth;
+        stage.classList.add("poked");
+      }));
+
+      // Click/poke the whale for cute squishy feedback
+      stage.addEventListener("click", () => {
+        stage.classList.remove("poked");
+        void stage.offsetWidth;
+        stage.classList.add("poked");
+        const next = emotion === "warm" ? "joy" : "warm";
+        setEmotion(next, { forceRestart: true });
+      });
+
+      // Collapse / expand toggle
+      const dock = document.getElementById("whaleDock");
+      const toggleBtn = document.getElementById("btnToggleWhale");
+      toggleBtn.addEventListener("click", () => {
+        const collapsed = dock.classList.toggle("collapsed");
+        toggleBtn.textContent = collapsed ? "展开小鲸鱼" : "收起";
+      });
+
+      // Preload all 30 frames (~170KB total) for zero-flicker instant transitions
+      Object.keys(STATES).forEach(key => {
+        for (let i = 1; i <= 6; i++) {
+          const pre = new Image();
+          pre.src = framePath(key, i);
+        }
+      });
+
+      setEmotion("calm", { forceRestart: true });
+
+      return {
+        setEmotion,
+        setEmotionFromCluster,
+        setEmotionFromLabel,
+        pause() { paused = true; stop(); },
+        resume() { if (paused) { paused = false; play(); } }
+      };
+    })();
+    window.WhaleCompanion = WhaleCompanion;
+
+    // Hook WhaleCompanion into renderMood so every AI reply emotion immediately updates the mascot
+    const _origRenderMood = renderMood;
+    renderMood = function(mood, raw) {
+      _origRenderMood(mood, raw);
+      if (appState && mood) {
+        const spec = appState.taxonomy.clusters.find(c => c.id === mood.cluster_id);
+        WhaleCompanion.setEmotionFromCluster(mood.cluster_id, spec ? spec.label : "");
+      }
+    };
 
     async function boot() {
       renderWelcome();

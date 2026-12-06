@@ -135,6 +135,22 @@ def create_stdlib_server(
                 self.end_headers()
                 self.wfile.write(html)
                 return
+            if path.startswith("/assets/"):
+                assets_root = (STATIC_HTML.parent / "assets").resolve()
+                rel = path[len("/assets/"):].lstrip("/")
+                target = (assets_root / rel).resolve()
+                if str(target).startswith(str(assets_root)) and target.is_file():
+                    raw = target.read_bytes()
+                    ctype = "image/png" if target.suffix.lower() == ".png" else "application/octet-stream"
+                    self.send_response(200)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.send_header("Cache-Control", "public, max-age=86400")
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
+                self._send_json(404, {"detail": "Asset not found"})
+                return
             if path == "/api/health":
                 self._send_json(
                     200,
