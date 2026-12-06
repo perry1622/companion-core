@@ -53,7 +53,7 @@ def main() -> None:
     url = f"http://{open_host}:{port}"
     engine_label = "FastAPI + Uvicorn" if use_fastapi else "Python 内置标准库（零依赖模式）"
 
-    print("\n🌸 companion-core · Momo 情绪陪伴 (Release v0.3.0 · Q版小大肥鱼动态帧版)")
+    print("\n🌸 companion-core · Momo 情绪陪伴 (Release v0.4.0 · 双形象像素大肥鱼版)")
     print(f"   运行引擎: {engine_label}")
     print(f"   访问地址: {url}")
     print("   点击页面右上角「DeepSeek API」即可填入 Key（默认模型 deepseekv4flash1017）")

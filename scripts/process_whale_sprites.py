@@ -179,6 +179,7 @@ def parse_flips(spec: str) -> dict[str, set[int]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Slice & align 5-emotion x 6-frame whale sheets")
     parser.add_argument("--sheets-dir", required=True, help="Directory containing whale_sheet_<emotion>.png")
+    parser.add_argument("--skin", default="classic", help="Skin subdir name (classic | chibi)")
     parser.add_argument("--flips", default="", help="Optional 1-indexed horizontal flips e.g. 'calm:5;joy:4,5,6'")
     parser.add_argument("--verify-out", default="", help="Optional path for verification contact sheet PNG")
     args = parser.parse_args()
@@ -187,8 +188,8 @@ def main() -> None:
     flips = parse_flips(args.flips)
 
     out_dirs = [
-        ROOT / "demo" / "static" / "assets" / "whale",
-        ROOT / "docs" / "assets" / "whale",
+        ROOT / "demo" / "static" / "assets" / "whale" / args.skin,
+        ROOT / "docs" / "assets" / "whale" / args.skin,
     ]
     for d in out_dirs:
         d.mkdir(parents=True, exist_ok=True)

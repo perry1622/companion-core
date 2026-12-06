@@ -8,21 +8,22 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Momo" />
   <title>Momo · 轻量情绪陪伴 (companion-core)</title>
-  <meta name="description" content="companion-core 轻量化情绪聚类判定与陪伴对话，手机浏览器打开即用，支持 DeepSeek API 即时接入。" />
+  <meta name="description" content="companion-core 轻量化情绪聚类判定与大肥鱼动态陪伴对话，手机浏览器打开即用，支持 DeepSeek API 即时接入。" />
   <style>
     :root {
       --bg-base: #fff6f8;
       --ink: #3a2430;
       --ink-soft: #6f5362;
       --ink-muted: #9a7d8b;
+      --rose-300: #f9a8c4;
       --rose-400: #f47fa6;
       --rose-500: #e86290;
       --rose-600: #d64b7b;
-      --glass-shell: rgba(255, 255, 255, 0.56);
-      --glass-border: rgba(255, 255, 255, 0.86);
+      --glass-shell: rgba(255, 255, 255, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.88);
       --shadow-shell: 0 24px 64px rgba(198, 102, 138, 0.13), 0 4px 18px rgba(198, 102, 138, 0.06);
-      --shadow-soft: 0 8px 24px rgba(198, 102, 138, 0.09);
-      --mood-tint: rgba(255, 192, 214, 0.48);
+      --shadow-soft: 0 8px 24px rgba(198, 102, 138, 0.08);
+      --mood-tint: rgba(255, 192, 214, 0.44);
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -43,6 +44,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* Ambient luminous pastel orbs */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -53,34 +55,35 @@
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(72px);
+      filter: blur(74px);
       opacity: 0.78;
       transition: background 1.2s ease, transform 1.2s ease;
     }
     .orb-1 {
       width: 520px; height: 520px; top: -160px; left: -110px;
-      background: radial-gradient(circle, rgba(255, 184, 210, 0.72), rgba(255, 220, 232, 0.15) 70%);
+      background: radial-gradient(circle, rgba(255, 184, 210, 0.72), rgba(255, 220, 232, 0.14) 70%);
       animation: driftA 16s ease-in-out infinite alternate;
     }
     .orb-2 {
       width: 480px; height: 480px; bottom: -150px; right: -100px;
-      background: radial-gradient(circle, rgba(255, 206, 188, 0.72), rgba(255, 234, 224, 0.12) 70%);
+      background: radial-gradient(circle, rgba(255, 206, 188, 0.70), rgba(255, 234, 224, 0.12) 70%);
       animation: driftB 19s ease-in-out infinite alternate;
     }
     .orb-3 {
       width: 360px; height: 360px; top: 38%; right: 16%;
-      background: radial-gradient(circle, var(--mood-tint), rgba(255, 240, 246, 0.05) 72%);
+      background: radial-gradient(circle, var(--mood-tint), rgba(255, 240, 246, 0.04) 72%);
       animation: driftC 14s ease-in-out infinite alternate;
     }
-    @keyframes driftA { from { transform: translate(0, 0) scale(1); } to { transform: translate(34px, 24px) scale(1.06); } }
-    @keyframes driftB { from { transform: translate(0, 0) scale(1); } to { transform: translate(-28px, -20px) scale(1.05); } }
-    @keyframes driftC { from { transform: translate(0, 0) scale(0.96); } to { transform: translate(-18px, 26px) scale(1.08); } }
+    @keyframes driftA { from { transform: translate(0, 0) scale(1); } to { transform: translate(32px, 22px) scale(1.06); } }
+    @keyframes driftB { from { transform: translate(0, 0) scale(1); } to { transform: translate(-26px, -18px) scale(1.05); } }
+    @keyframes driftC { from { transform: translate(0, 0) scale(0.96); } to { transform: translate(-18px, 24px) scale(1.08); } }
 
+    /* Main Frosted-Glass Chat Shell */
     .app-shell {
       position: relative;
       z-index: 1;
-      width: min(860px, 100%);
-      height: min(860px, calc(100vh - 36px));
+      width: min(840px, 100%);
+      height: min(850px, calc(100vh - 36px));
       display: flex;
       flex-direction: column;
       border-radius: 30px;
@@ -92,62 +95,133 @@
       overflow: hidden;
     }
 
+    /* Refined Frosted Topbar with Compact Animated Pixel Whale */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 15px 20px;
-      background: rgba(255, 255, 255, 0.42);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      gap: 12px;
+      padding: 13px 20px;
+      background: rgba(255, 255, 255, 0.44);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.76);
       flex-shrink: 0;
     }
     .identity {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
       min-width: 0;
     }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 15px;
-      background: linear-gradient(135deg, #ffd2e2 0%, #ffb4ce 52%, #ffc9b8 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 6px 16px rgba(232, 98, 144, 0.22);
-      display: grid; place-items: center; flex-shrink: 0;
+    .whale-avatar-badge {
+      position: relative;
+      width: 62px;
+      height: 48px;
+      border-radius: 17px;
+      background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 232, 242, 0.68) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 2px 8px rgba(244, 127, 166, 0.12), 0 6px 16px rgba(198, 102, 138, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
     }
-    .title-group { min-width: 0; }
-    .title-group h1 {
-      margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
-      display: flex; align-items: center; gap: 6px;
+    .whale-avatar-badge:hover {
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: inset 0 2px 8px rgba(244, 127, 166, 0.16), 0 10px 22px rgba(232, 98, 144, 0.20);
     }
-    .version-badge {
-      font-size: 10px; font-weight: 600; font-family: var(--mono);
-      padding: 2px 7px; border-radius: 999px;
-      background: rgba(244, 127, 166, 0.14); color: var(--rose-600);
+    .whale-avatar-badge.pulse {
+      animation: whalePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .subtitle {
-      font-size: 12px; color: var(--ink-muted); margin-top: 2px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    @keyframes whalePop {
+      0% { transform: scale(1, 1); }
+      35% { transform: scale(1.13, 0.88); }
+      70% { transform: scale(0.95, 1.07); }
+      100% { transform: scale(1, 1); }
+    }
+    .whale-sprite {
+      width: 54px;
+      height: 44px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      user-select: none;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 5px rgba(80, 96, 190, 0.18));
+    }
+    .whale-avatar-badge[data-emotion="calm"] .whale-sprite { animation: gentleFloat 2.6s ease-in-out infinite; }
+    .whale-avatar-badge[data-emotion="warm"] .whale-sprite { animation: gentleFloat 2.0s ease-in-out infinite; }
+    .whale-avatar-badge[data-emotion="sad"] .whale-sprite { animation: sadSway 2.9s ease-in-out infinite; }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0.5px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes sadSway {
+      0%, 100% { transform: translateY(1px); }
+      50% { transform: translateY(3px); }
     }
 
-    .topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .title-group { min-width: 0; }
+    .title-group h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .version-badge {
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(244, 127, 166, 0.14);
+      color: var(--rose-600);
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
 
     .glass-btn {
       appearance: none;
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.64);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 12.5px; font-weight: 500;
-      padding: 7px 12px; border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
       cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
       transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
-    .glass-btn:hover { background: rgba(255, 255, 255, 0.88); transform: translateY(-1px); }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(198, 102, 138, 0.12);
+    }
     .glass-btn:active { transform: translateY(0); }
     .glass-btn:disabled { opacity: 0.52; cursor: not-allowed; transform: none; }
     .glass-btn.icon-only { padding: 7px; width: 34px; height: 34px; justify-content: center; }
@@ -165,85 +239,141 @@
     }
     .status-dot.connected { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18); }
 
+    /* Pure Serene Chat Feed */
     .chat-feed {
-      flex: 1; overflow-y: auto; padding: 20px 22px 14px;
-      display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth;
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
     }
     .chat-feed::-webkit-scrollbar { width: 5px; }
-    .chat-feed::-webkit-scrollbar-thumb { background: rgba(214, 128, 158, 0.25); border-radius: 999px; }
+    .chat-feed::-webkit-scrollbar-thumb { background: rgba(214, 128, 158, 0.24); border-radius: 999px; }
 
     .msg-row {
-      display: flex; flex-direction: column; gap: 6px; max-width: 84%;
-      animation: msgIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 82%;
+      animation: msgIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     .msg-row.user { align-self: flex-end; align-items: flex-end; }
     .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
 
     .bubble {
-      padding: 12px 16px; font-size: 14.5px; line-height: 1.65;
-      letter-spacing: 0.1px; word-break: break-word; white-space: pre-wrap;
+      padding: 13px 17px;
+      font-size: 14.5px;
+      line-height: 1.66;
+      letter-spacing: 0.1px;
+      word-break: break-word;
+      white-space: pre-wrap;
     }
     .msg-row.user .bubble {
       background: linear-gradient(135deg, #f37ca5 0%, #f697a8 100%);
-      color: #fff; border-radius: 20px 20px 6px 20px;
+      color: #fff;
+      border-radius: 20px 20px 6px 20px;
       box-shadow: 0 10px 24px rgba(235, 102, 148, 0.24);
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
     .msg-row.assistant .bubble {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      color: var(--ink); border-radius: 20px 20px 20px 6px;
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--ink);
+      border-radius: 20px 20px 20px 6px;
+      border: 1px solid rgba(255, 255, 255, 0.94);
       box-shadow: var(--shadow-soft);
     }
     .typing-caret {
-      display: inline-block; width: 6px; height: 14px; margin-left: 3px;
-      border-radius: 3px; background: var(--rose-400); vertical-align: -2px;
+      display: inline-block;
+      width: 6px;
+      height: 14px;
+      margin-left: 3px;
+      border-radius: 3px;
+      background: var(--rose-400);
+      vertical-align: -2px;
       animation: blink 0.9s infinite;
     }
     @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.18; } }
 
     .emotion-tag-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     .emotion-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; color: var(--ink-soft);
-      background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07); cursor: pointer; user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.70);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease;
     }
-    .emotion-pill:hover { background: rgba(255, 255, 255, 0.94); }
+    .emotion-pill:hover { background: rgba(255, 255, 255, 0.95); }
     .emotion-pill .ms { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
     .emotion-pill .state-flag {
-      font-size: 10.5px; padding: 1px 6px; border-radius: 999px;
-      background: rgba(244, 127, 166, 0.14); color: var(--rose-600);
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(244, 127, 166, 0.14);
+      color: var(--rose-600);
     }
     .emotion-pill .state-flag.hold { background: rgba(148, 163, 184, 0.15); color: var(--ink-soft); }
     .emotion-detail {
-      display: none; font-size: 11px; font-family: var(--mono); color: var(--ink-soft);
-      background: rgba(255, 255, 255, 0.74); border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 12px; padding: 6px 10px; text-align: left; line-height: 1.55;
+      display: none;
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: left;
+      line-height: 1.55;
     }
     .emotion-detail.open { display: block; }
 
-    .starter-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+    .starter-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
     .starter-chip {
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.56);
-      color: var(--ink-soft); font-size: 12.5px; padding: 7px 13px; border-radius: 999px;
-      cursor: pointer; transition: all 0.16s ease; font-family: var(--sans);
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.60);
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--sans);
+      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.05);
     }
-    .starter-chip:hover { background: rgba(255, 255, 255, 0.9); color: var(--rose-600); transform: translateY(-1px); }
+    .starter-chip:hover {
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--rose-600);
+      transform: translateY(-1px);
+    }
 
+    /* Floating Frosted Composer */
     .composer-dock {
-      padding: 10px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+      padding: 10px 20px calc(18px + env(safe-area-inset-bottom, 0px));
       flex-shrink: 0;
     }
     .composer-box {
-      display: flex; align-items: flex-end; gap: 10px;
-      padding: 8px 8px 8px 18px; border-radius: 26px;
-      background: rgba(255, 255, 255, 0.76);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 8px 8px 8px 18px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 10px 28px rgba(198, 102, 138, 0.10);
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
@@ -252,35 +382,63 @@
       box-shadow: 0 12px 32px rgba(232, 98, 144, 0.16);
     }
     .composer-box textarea {
-      flex: 1; border: none; background: transparent; resize: none; outline: none;
-      font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink);
-      max-height: 112px; padding: 6px 0;
+      flex: 1;
+      border: none;
+      background: transparent;
+      resize: none;
+      outline: none;
+      font-family: var(--sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      max-height: 112px;
+      padding: 6px 0;
     }
     .composer-box textarea::placeholder { color: #b293a1; }
     .send-btn {
-      width: 40px; height: 40px; border-radius: 50%; border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
       background: linear-gradient(135deg, #f379a3 0%, #e85d8d 100%);
-      color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(232, 98, 144, 0.3);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(232, 98, 144, 0.30);
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
-    .send-btn:hover { transform: translateY(-1px) scale(1.03); }
+    .send-btn:hover { transform: translateY(-1px) scale(1.04); }
     .send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
+    /* Frosted API Modal */
     .overlay {
-      position: fixed; inset: 0; background: rgba(72, 36, 52, 0.22);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 40;
+      position: fixed;
+      inset: 0;
+      background: rgba(72, 36, 52, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 40;
     }
     .overlay.open { display: flex; }
 
     .modal-card {
-      width: min(440px, 100%); border-radius: 26px;
-      background: rgba(255, 252, 253, 0.9);
-      backdrop-filter: blur(28px) saturate(165%); -webkit-backdrop-filter: blur(28px) saturate(165%);
+      width: min(440px, 100%);
+      border-radius: 26px;
+      background: rgba(255, 252, 253, 0.90);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
       border: 1.5px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 24px 60px rgba(170, 74, 112, 0.18);
-      padding: 22px 24px; display: flex; flex-direction: column; gap: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
       animation: msgIn 0.2s ease;
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; }
@@ -290,50 +448,138 @@
     .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
     .input-wrap { position: relative; display: flex; align-items: center; }
     .field input[type="text"], .field input[type="password"], .field textarea {
-      width: 100%; padding: 10px 12px; border-radius: 13px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
       border: 1px solid rgba(232, 130, 165, 0.24);
-      background: rgba(255, 255, 255, 0.84);
-      color: var(--ink); font-size: 13px; font-family: var(--mono); outline: none;
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: var(--mono);
+      outline: none;
     }
     .field input:focus, .field textarea:focus {
-      border-color: var(--rose-400); box-shadow: 0 0 0 3px rgba(244, 127, 166, 0.16);
+      border-color: var(--rose-400);
+      box-shadow: 0 0 0 3px rgba(244, 127, 166, 0.16);
     }
     .eye-btn {
-      position: absolute; right: 8px; border: none; background: transparent;
-      color: var(--ink-muted); cursor: pointer; padding: 4px 6px; font-size: 12px;
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      font-size: 12px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .check-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+    }
     .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     .check-row input[type="checkbox"] { accent-color: var(--rose-500); }
     .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
 
+    /* Slide-over Frosted Mood & Skin Drawer */
     .drawer-overlay {
-      position: fixed; inset: 0; background: rgba(72, 36, 52, 0.18);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      display: none; justify-content: flex-end; z-index: 40;
+      position: fixed;
+      inset: 0;
+      background: rgba(72, 36, 52, 0.18);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 40;
     }
     .drawer-overlay.open { display: flex; }
     .drawer {
-      width: min(400px, 92vw); height: 100%;
-      background: rgba(255, 251, 252, 0.9);
-      backdrop-filter: blur(28px) saturate(165%); -webkit-backdrop-filter: blur(28px) saturate(165%);
+      width: min(400px, 92vw);
+      height: 100%;
+      background: rgba(255, 251, 252, 0.90);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
       border-left: 1.5px solid rgba(255, 255, 255, 0.94);
       box-shadow: -16px 0 44px rgba(170, 74, 112, 0.14);
-      padding: 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
       animation: slideLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes slideLeft { from { transform: translateX(28px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
     .drawer-section {
-      background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 18px; padding: 14px 15px; display: flex; flex-direction: column; gap: 10px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      border-radius: 18px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(198, 102, 138, 0.05);
     }
-    .sec-title { font-size: 12px; font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; align-items: center; }
+    .sec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Refined Frosted Skin Selector Cards */
+    .skin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .skin-card {
+      appearance: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 246, 250, 0.64);
+      border-radius: 16px;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--sans);
+      color: var(--ink);
+      transition: all 0.18s ease;
+    }
+    .skin-card:hover {
+      background: rgba(255, 255, 255, 0.92);
+      transform: translateY(-1px);
+    }
+    .skin-card.active {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 232, 242, 0.82) 100%);
+      border-color: var(--rose-400);
+      box-shadow: 0 8px 20px rgba(232, 98, 144, 0.16);
+    }
+    .skin-card img {
+      width: 68px;
+      height: 55px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .skin-name { font-size: 12.5px; font-weight: 600; }
+    .skin-sub { font-size: 10.5px; color: var(--ink-muted); }
+
     .va-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .va-svg {
-      width: 116px; height: 116px; border-radius: 14px;
-      background: rgba(255, 244, 248, 0.72); border: 1px solid rgba(244, 127, 166, 0.22); flex-shrink: 0;
+      width: 114px; height: 114px; border-radius: 14px;
+      background: rgba(255, 244, 248, 0.72);
+      border: 1px solid rgba(244, 127, 166, 0.22);
+      flex-shrink: 0;
     }
     .bar-row { display: grid; grid-template-columns: 84px 1fr 38px; align-items: center; gap: 8px; font-size: 12px; }
     .bar-track { height: 7px; border-radius: 999px; background: rgba(244, 127, 166, 0.12); overflow: hidden; }
@@ -345,26 +591,38 @@
     .slider-item input[type="range"] { width: 100%; accent-color: var(--rose-500); }
 
     .toast {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-      background: rgba(255, 252, 253, 0.95); backdrop-filter: blur(18px);
-      border: 1px solid rgba(244, 127, 166, 0.35); box-shadow: 0 12px 32px rgba(170, 74, 112, 0.18);
-      color: var(--ink); padding: 9px 16px; border-radius: 999px; font-size: 13px;
-      display: none; z-index: 60; max-width: 90vw; text-align: center;
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 252, 253, 0.95);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 127, 166, 0.35);
+      box-shadow: 0 12px 32px rgba(170, 74, 112, 0.18);
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      z-index: 60;
+      max-width: 90vw;
+      text-align: center;
     }
 
     @media (max-width: 640px) {
       body { padding: 0; }
       .app-shell { width: 100%; height: 100dvh; border-radius: 0; border: none; }
-      .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; }
-      .whale-dock { padding: 8px 12px; gap: 10px; }
-      .whale-visual-wrap { width: 82px; height: 66px; border-radius: 16px; }
-      .whale-sprite { width: 78px; height: 62px; }
-      .whale-desc { display: none; }
+      .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; gap: 8px; }
+      .whale-avatar-badge { width: 50px; height: 40px; border-radius: 14px; }
+      .whale-sprite { width: 44px; height: 35px; }
+      .version-badge, .subtitle, .api-full { display: none; }
+      .topbar-actions { gap: 6px; }
+      .glass-btn { padding: 6px 10px; font-size: 12px; }
+      .glass-btn.icon-only { width: 32px; height: 32px; padding: 6px; }
       .chat-feed { padding: 14px 12px 10px; }
       .composer-dock { padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
       .msg-row { max-width: 90%; }
       .grid-2 { grid-template-columns: 1fr; }
-      .api-btn-text { display: inline; font-size: 12px; }
     }
   </style>
 </head>
@@ -378,27 +636,24 @@
   <main class="app-shell">
     <header class="topbar">
       <div class="identity">
-        <div class="avatar" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
-            <path d="M12 4.5C13.7 4.5 14.9 6.1 14.5 7.8C16.2 7.2 18.1 8.2 18.4 9.9C18.7 11.6 17.4 13.1 15.7 13.3C16.8 14.7 16.4 16.8 14.9 17.7C13.5 18.5 11.7 18 11 16.6C10.3 18 8.5 18.5 7.1 17.7C5.6 16.8 5.2 14.7 6.3 13.3C4.6 13.1 3.3 11.6 3.6 9.9C3.9 8.2 5.8 7.2 7.5 7.8C7.1 6.1 8.3 4.5 10 4.5C10.7 4.5 11.4 4.8 12 5.4C12.6 4.8 13.3 4.5 12 4.5Z" fill="#fff" fill-opacity="0.95"/>
-            <circle cx="11" cy="11.5" r="2.2" fill="#f0729e"/>
-          </svg>
-        </div>
+        <button id="whaleBadge" class="whale-avatar-badge" type="button" data-emotion="calm" title="点击切换大肥鱼形象与查看情绪状态">
+          <img id="whaleSprite" class="whale-sprite" src="assets/whale/classic/calm/frame_01.png" alt="像素大肥鱼" />
+        </button>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.3.0</span></h1>
+          <h1>Momo <span class="version-badge">v0.4.0</span></h1>
           <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btnMoodPill" class="glass-btn" title="查看 Momo 实时情绪分布、惯性参数与聚类配置">
+        <button id="btnMoodPill" class="glass-btn" title="切换大肥鱼形象、查看实时情绪与参数">
           <span id="hdrMoodEmoji">😌</span>
           <span id="hdrMoodLabel">平静温和</span>
         </button>
 
         <button id="btnApiModal" class="glass-btn" title="配置 DeepSeek API Key">
           <span id="apiDot" class="status-dot"></span>
-          <span class="api-btn-text">DeepSeek API</span>
+          <span><span class="api-full">DeepSeek </span>API</span>
         </button>
 
         <button id="btnReset" class="glass-btn icon-only" title="清空当前对话并重置情绪">
@@ -409,35 +664,11 @@
       </div>
     </header>
 
-    <!-- Animated Chibi Pixel Whale Companion Stage -->
-    <section id="whaleDock" class="whale-dock" aria-label="小大肥鱼动态情绪形象">
-      <div class="whale-left">
-        <div id="whaleStage" class="whale-visual-wrap" data-emotion="calm" title="戳一下小大肥鱼互动～">
-          <img id="whaleSprite" class="whale-sprite" src="assets/whale/calm/frame_01.png" alt="Q版像素小鲸鱼" />
-        </div>
-        <div class="whale-info">
-          <div class="whale-title-row">
-            <span id="whaleCaption">😌 平静 · 轻缓漂浮</span>
-            <span id="whaleFrameCounter" class="whale-frame-pill">01/06</span>
-          </div>
-          <div id="whaleDesc" class="whale-desc">Momo 的 Q 版像素小鲸鱼，随 AI 回复情绪自动切换 6 帧流畅动作</div>
-          <div class="whale-controls">
-            <button class="whale-emo-btn active" type="button" data-whale="calm">😌 平静</button>
-            <button class="whale-emo-btn" type="button" data-whale="joy">😄 喜悦</button>
-            <button class="whale-emo-btn" type="button" data-whale="warm">🥰 温暖</button>
-            <button class="whale-emo-btn" type="button" data-whale="sad">🥺 低落</button>
-            <button class="whale-emo-btn" type="button" data-whale="angry">😤 生气</button>
-          </div>
-        </div>
-      </div>
-      <button id="btnToggleWhale" class="whale-toggle-btn" type="button" title="收起或展开小鲸鱼形象">收起</button>
-    </section>
-
     <section id="chatFeed" class="chat-feed" aria-live="polite"></section>
 
     <footer class="composer-dock">
       <div class="composer-box">
-        <textarea id="chatInput" rows="1" placeholder="和 Momo 聊聊天，看看她回复时的实时情绪变化..."></textarea>
+        <textarea id="chatInput" rows="1" placeholder="和 Momo 聊点什么吧..."></textarea>
         <button id="btnSend" class="send-btn" aria-label="发送消息">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/>
@@ -492,12 +723,31 @@
     </div>
   </div>
 
-  <!-- Mood Insights & Advanced Drawer -->
+  <!-- Slide-Over Frosted Mood & Whale Skin Drawer -->
   <div id="drawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <aside class="drawer">
       <div class="modal-head">
-        <h2 id="drawerTitle">Momo 实时情绪聚类状态</h2>
+        <h2 id="drawerTitle">大肥鱼形象与情绪状态</h2>
         <button id="btnCloseDrawer" class="glass-btn icon-only" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="drawer-section">
+        <div class="sec-title">
+          <span>选择大肥鱼形象</span>
+          <span style="font-size:11px;color:var(--ink-muted);font-weight:400">随模型输出情绪自动播放</span>
+        </div>
+        <div class="skin-grid">
+          <button id="skinClassic" class="skin-card active" type="button" data-skin="classic">
+            <img src="assets/whale/classic/warm/frame_03.png" alt="经典大肥鱼" />
+            <span class="skin-name">经典大肥鱼</span>
+            <span class="skin-sub">默认 · 侧颜像素款</span>
+          </button>
+          <button id="skinChibi" class="skin-card" type="button" data-skin="chibi">
+            <img src="assets/whale/chibi/warm/frame_03.png" alt="圆润小肥鱼" />
+            <span class="skin-name">圆润小肥鱼</span>
+            <span class="skin-sub">Q版软萌圆滚款</span>
+          </button>
+        </div>
       </div>
 
       <div class="drawer-section">
@@ -507,7 +757,7 @@
         </div>
         <div class="va-row">
           <div>
-            <div style="font-size:22px;font-weight:700;display:flex;align-items:center;gap:8px;">
+            <div style="font-size:21px;font-weight:700;display:flex;align-items:center;gap:8px;">
               <span id="drwEmoji">😌</span>
               <span id="drwLabel">平静温和</span>
             </div>
@@ -551,11 +801,11 @@
 
       <div class="drawer-section">
         <div class="sec-title">
-          <span>可配置 AI 情绪聚类表 JSON（热更新）</span>
+          <span>可配置 AI 情绪聚类表 JSON</span>
           <button id="btnResetClusters" class="glass-btn" style="padding:4px 10px;font-size:11.5px;">恢复默认</button>
         </div>
         <div class="field">
-          <textarea id="clustersEditor" rows="9" spellcheck="false"></textarea>
+          <textarea id="clustersEditor" rows="8" spellcheck="false"></textarea>
         </div>
         <button id="btnApplyClusters" class="glass-btn primary" style="justify-content:center;">应用聚类配置</button>
       </div>
@@ -566,6 +816,8 @@
 
   <script>
     const STORAGE_KEY = "companion_core_api_cfg_v1";
+    const SKIN_STORAGE_KEY = "companion_core_whale_skin_v1";
+
     const REASON_ZH = {
       initial_turn: "首轮识别",
       initial_default: "默认平静",
@@ -605,10 +857,6 @@
       "你是 Momo，一个温柔、活泼、有真实情绪表达的轻量陪伴伙伴。" +
       "回复要自然口语化、有生动的情感色彩（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。";
 
-    /**
-     * Built-in zero-dependency browser engine (mirrors companion-core Python logic 1:1).
-     * Classifies the AI companion's OWN reply text to drive expression badges & mood state.
-     */
     class BrowserCompanionEngine {
       constructor() {
         this.taxonomy = structuredClone(DEFAULT_TAXONOMY);
@@ -694,11 +942,8 @@
           ns[c.id] = oldScores[c.id] || 0;
           total += ns[c.id];
         }
-        if (total <= 1e-9) {
-          ns[this.taxonomy.default_cluster_id] = 1;
-        } else {
-          for (const k of Object.keys(ns)) ns[k] /= total;
-        }
+        if (total <= 1e-9) ns[this.taxonomy.default_cluster_id] = 1;
+        else for (const k of Object.keys(ns)) ns[k] /= total;
         this.scores = ns;
         if (!(this.activeId in ns)) {
           this.activeId = Object.entries(ns).sort((a, b) => b[1] - a[1])[0][0];
@@ -1031,7 +1276,6 @@
         let replyText = "";
         let replyError = null;
 
-        // Phase 1: Stream AI companion's reply first (zero pre-wait)
         if (this.effectiveProvider === "api" && this.settings.api_key) {
           try {
             const messages = [{ role: "system", content: COMPANION_SYSTEM_BASE }, ...historyWithUser];
@@ -1086,7 +1330,6 @@
           }
         }
 
-        // Phase 2: Immediately classify AI's own reply text with full conversation context
         const em = await this.classifyReply(replyText, historyWithUser);
         onEmotion(em);
 
@@ -1126,6 +1369,144 @@
       }
     }
 
+    // Pure Model-Driven 6-Frame Whale Companion Player (supports 'classic' default P2 & 'chibi' skins)
+    const WhaleCompanion = (() => {
+      const STATES = {
+        calm:  { duration: 1200, loops: 0 },
+        joy:   { duration: 660,  loops: 2 },
+        warm:  { duration: 880,  loops: 0 },
+        sad:   { duration: 1200, loops: 0 },
+        angry: { duration: 640,  loops: 3 }
+      };
+      const CLUSTER_TO_WHALE = {
+        calm: "calm", curious: "calm",
+        happy: "joy", joy: "joy",
+        affectionate: "warm", affection: "warm", shy: "warm", warm: "warm",
+        sad: "sad", caring: "sad", down: "sad",
+        pouting: "angry", angry: "angry"
+      };
+      const LABEL_MAP = {
+        "平静": "calm", "平静温和": "calm", "好奇": "calm", "好奇惊讶": "calm",
+        "喜悦": "joy", "开心": "joy", "开心雀跃": "joy", "愉悦": "joy",
+        "温暖": "warm", "拥抱": "warm", "温柔亲昵": "warm", "害羞脸红": "warm", "害羞": "warm",
+        "悲伤": "sad", "低落": "sad", "委屈低落": "sad", "担心关切": "sad", "心疼": "sad",
+        "愤怒": "angry", "生气": "angry", "傲娇生气": "angry"
+      };
+
+      const img = document.getElementById("whaleSprite");
+      const badge = document.getElementById("whaleBadge");
+      const skinCards = Array.from(document.querySelectorAll(".skin-card"));
+
+      let skin = localStorage.getItem(SKIN_STORAGE_KEY) === "chibi" ? "chibi" : "classic";
+      let emotion = "calm";
+      let frame = 0;
+      let timer = null;
+      let paused = false;
+      let cycle = 0;
+      const preloadedSkins = new Set();
+
+      const framePath = (sk, emo, n) => `assets/whale/${sk}/${emo}/frame_${String(n).padStart(2, "0")}.png`;
+
+      function preloadSkin(sk) {
+        if (preloadedSkins.has(sk)) return;
+        preloadedSkins.add(sk);
+        Object.keys(STATES).forEach(emo => {
+          for (let i = 1; i <= 6; i++) {
+            const pre = new Image();
+            pre.src = framePath(sk, emo, i);
+          }
+        });
+      }
+
+      function stop() {
+        if (timer) { clearTimeout(timer); timer = null; }
+      }
+
+      function renderFrame(n) {
+        frame = n;
+        img.src = framePath(skin, emotion, frame + 1);
+      }
+
+      function tick() {
+        if (paused) return;
+        const cfg = STATES[emotion];
+        if (frame < 5) {
+          renderFrame(frame + 1);
+          timer = setTimeout(tick, cfg.duration / 6);
+          return;
+        }
+        cycle += 1;
+        if (cfg.loops && cycle >= cfg.loops) {
+          renderFrame(0);
+          timer = setTimeout(() => { cycle = 0; tick(); }, Math.max(680, cfg.duration * 0.85));
+          return;
+        }
+        renderFrame(0);
+        timer = setTimeout(tick, cfg.duration / 6);
+      }
+
+      function play() {
+        stop();
+        paused = false;
+        timer = setTimeout(tick, STATES[emotion].duration / 6);
+      }
+
+      function popBadge() {
+        badge.classList.remove("pulse");
+        void badge.offsetWidth;
+        badge.classList.add("pulse");
+      }
+
+      function setSkin(nextSkin) {
+        const clean = nextSkin === "chibi" ? "chibi" : "classic";
+        skin = clean;
+        localStorage.setItem(SKIN_STORAGE_KEY, skin);
+        preloadSkin(skin);
+        skinCards.forEach(c => c.classList.toggle("active", c.dataset.skin === skin));
+        renderFrame(frame);
+        popBadge();
+      }
+
+      function setEmotion(key, { animatePulse = false } = {}) {
+        const mapped = STATES[key] ? key : (CLUSTER_TO_WHALE[key] || "calm");
+        const changed = mapped !== emotion;
+        emotion = mapped;
+        cycle = 0;
+        renderFrame(0);
+        badge.dataset.emotion = emotion;
+        if (animatePulse && changed) popBadge();
+        if (!paused) play();
+      }
+
+      function setEmotionFromCluster(clusterId, clusterLabel) {
+        const target = CLUSTER_TO_WHALE[clusterId] || LABEL_MAP[clusterLabel] || "calm";
+        setEmotion(target, { animatePulse: true });
+      }
+
+      function setEmotionFromLabel(label) {
+        setEmotion(STATES[label] ? label : (LABEL_MAP[label] || CLUSTER_TO_WHALE[label] || "calm"), { animatePulse: true });
+      }
+
+      skinCards.forEach(c => c.addEventListener("click", () => {
+        setSkin(c.dataset.skin);
+        toast(c.dataset.skin === "classic" ? "已切换为经典大肥鱼" : "已切换为圆润小肥鱼");
+      }));
+
+      preloadSkin(skin);
+      setSkin(skin);
+      setEmotion("calm");
+
+      return {
+        setSkin,
+        setEmotion,
+        setEmotionFromCluster,
+        setEmotionFromLabel,
+        pause() { paused = true; stop(); },
+        resume() { if (paused) { paused = false; play(); } }
+      };
+    })();
+    window.WhaleCompanion = WhaleCompanion;
+
     const browserEngine = new BrowserCompanionEngine();
     let useBackend = false;
     let appState = null;
@@ -1136,7 +1517,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2800);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
     function escapeHtml(s) {
@@ -1150,7 +1531,7 @@
       return data;
     }
 
-    function hexToSoftRgba(hex, alpha = 0.34) {
+    function hexToSoftRgba(hex, alpha = 0.32) {
       const h = (hex || "#f47fa6").replace("#", "");
       if (h.length !== 6) return `rgba(255, 192, 214, ${alpha})`;
       return `rgba(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)}, ${alpha})`;
@@ -1162,7 +1543,7 @@
       document.getElementById("apiDot").className = "status-dot" + (isApi ? " connected" : "");
       const modeTag = useBackend ? "" : " · 纯浏览器直连";
       document.getElementById("statusSubtitle").textContent = isApi
-        ? `AI 回复情绪实时判定 · ${state.model}${modeTag}`
+        ? `AI 回复情绪实时驱动 · ${state.model}${modeTag}`
         : `离线体验中${modeTag} · 点右上角可接 DeepSeek API`;
 
       document.getElementById("inpBaseUrl").value = state.settings.base_url;
@@ -1200,7 +1581,10 @@
         `聚类 ID: <code>${escapeHtml(active.id)}</code><br/>待切换趋势: ${escapeHtml(pendingTxt)}`;
       document.getElementById("vaCoords").textContent =
         `V:${mood.ema_valence >= 0 ? "+" : ""}${mood.ema_valence.toFixed(2)} A:${mood.ema_arousal.toFixed(2)}`;
-      document.documentElement.style.setProperty("--mood-tint", hexToSoftRgba(active.color, 0.32));
+      document.documentElement.style.setProperty("--mood-tint", hexToSoftRgba(active.color, 0.30));
+
+      // Automatically drive the pixel whale animation from the model's classified mood
+      WhaleCompanion.setEmotionFromCluster(active.id, active.label);
 
       const sx = Math.max(-88, Math.min(88, mood.ema_valence * 88));
       const sy = Math.max(-88, Math.min(88, (0.5 - mood.ema_arousal) * 176));
@@ -1241,7 +1625,7 @@
       const row = document.createElement("div");
       row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！我每次回复你时，系统都会结合完整对话上下文，即时判定<strong>我这句话表达出的情绪聚类</strong>并更新表情标志。点右上角「DeepSeek API」放一下 Key 就能切到真实模型哦。</div>
+        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！每次我回复你时，左上角的小大肥鱼都会根据我这句话的情绪聚类，实时播放对应的流畅动作。点击小大肥鱼或右上角情绪胶囊可以随时切换形象哦。</div>
         <div class="starter-wrap" id="starterWrap">
           ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
         </div>
@@ -1270,8 +1654,8 @@
       row.innerHTML = `
         <div class="bubble"><span class="typing-caret"></span></div>
         <div class="emotion-tag-wrap" style="display:none">
-          <div class="emotion-pill" title="点击展开 AI 回复的瞬时 Raw 与惯性 Stable 情绪详情">
-            <span class="ms">判定 Momo 回复情绪中...</span>
+          <div class="emotion-pill" title="点击展开瞬时 Raw 与惯性 Stable 判定详情">
+            <span class="ms">判定情绪中...</span>
           </div>
           <div class="emotion-detail"></div>
         </div>
@@ -1434,6 +1818,7 @@
     apiOverlay.addEventListener("click", e => { if (e.target === apiOverlay) apiOverlay.classList.remove("open"); });
 
     document.getElementById("btnMoodPill").addEventListener("click", () => drawerOverlay.classList.add("open"));
+    document.getElementById("whaleBadge").addEventListener("click", () => drawerOverlay.classList.add("open"));
     document.getElementById("btnCloseDrawer").addEventListener("click", () => drawerOverlay.classList.remove("open"));
     drawerOverlay.addEventListener("click", e => { if (e.target === drawerOverlay) drawerOverlay.classList.remove("open"); });
 
@@ -1582,169 +1967,8 @@
       toast("已恢复默认情绪聚类表");
     });
 
-    // Animated 6-Frame Chibi Pixel Whale Companion Engine (compatible with window.WhaleCompanion)
-    const WhaleCompanion = (() => {
-      const STATES = {
-        calm:  { caption: "😌 平静 · 轻缓漂浮", desc: "轻缓呼吸与柔和眨眼，安静陪伴在你身边", duration: 1200, loops: 0 },
-        joy:   { caption: "😄 喜悦 · 开心雀跃", desc: "开心弹跳、摇尾巴并冒出金色小星星！", duration: 660, loops: 2 },
-        warm:  { caption: "🥰 温暖 · 抱抱爱心", desc: "抱着粉嫩小心心脸红贴贴，传递温暖陪伴", duration: 880, loops: 0 },
-        sad:   { caption: "🥺 低落 · 心疼雨滴", desc: "垂眸伴随柔和蓝雨滴，流露心疼与委屈", duration: 1200, loops: 0 },
-        angry: { caption: "😤 生气 · 傲娇炸毛", desc: "鼓起腮帮气鼓鼓摇晃，闪现红怒气符号！", duration: 640, loops: 3 }
-      };
-      const CLUSTER_TO_WHALE = {
-        calm: "calm",
-        curious: "calm",
-        happy: "joy",
-        joy: "joy",
-        affectionate: "warm",
-        affection: "warm",
-        shy: "warm",
-        warm: "warm",
-        sad: "sad",
-        caring: "sad",
-        down: "sad",
-        pouting: "angry",
-        angry: "angry"
-      };
-      const LABEL_MAP = {
-        "平静": "calm", "平静温和": "calm", "好奇": "calm", "好奇惊讶": "calm",
-        "喜悦": "joy", "开心": "joy", "开心雀跃": "joy", "愉悦": "joy",
-        "温暖": "warm", "拥抱": "warm", "温柔亲昵": "warm", "害羞脸红": "warm", "害羞": "warm",
-        "悲伤": "sad", "低落": "sad", "委屈低落": "sad", "担心关切": "sad", "心疼": "sad",
-        "愤怒": "angry", "生气": "angry", "傲娇生气": "angry"
-      };
-
-      const img = document.getElementById("whaleSprite");
-      const stage = document.getElementById("whaleStage");
-      const captionEl = document.getElementById("whaleCaption");
-      const descEl = document.getElementById("whaleDesc");
-      const counterEl = document.getElementById("whaleFrameCounter");
-      const btns = Array.from(document.querySelectorAll(".whale-emo-btn"));
-
-      let emotion = "calm";
-      let frame = 0;
-      let timer = null;
-      let paused = false;
-      let cycle = 0;
-
-      const framePath = (key, n) => `assets/whale/${key}/frame_${String(n).padStart(2, "0")}.png`;
-
-      function stop() {
-        if (timer) { clearTimeout(timer); timer = null; }
-      }
-
-      function renderFrame(n) {
-        frame = n;
-        img.src = framePath(emotion, frame + 1);
-        counterEl.textContent = `${String(frame + 1).padStart(2, "0")}/06`;
-      }
-
-      function tick() {
-        if (paused) return;
-        const cfg = STATES[emotion];
-        if (frame < 5) {
-          renderFrame(frame + 1);
-          timer = setTimeout(tick, cfg.duration / 6);
-          return;
-        }
-        cycle += 1;
-        if (cfg.loops && cycle >= cfg.loops) {
-          renderFrame(0);
-          timer = setTimeout(() => { cycle = 0; tick(); }, Math.max(680, cfg.duration * 0.85));
-          return;
-        }
-        renderFrame(0);
-        timer = setTimeout(tick, cfg.duration / 6);
-      }
-
-      function play() {
-        stop();
-        paused = false;
-        timer = setTimeout(tick, STATES[emotion].duration / 6);
-      }
-
-      function setEmotion(key, { forceRestart = false } = {}) {
-        const mapped = STATES[key] ? key : (CLUSTER_TO_WHALE[key] || "calm");
-        if (mapped === emotion && !forceRestart && timer) return;
-        emotion = mapped;
-        cycle = 0;
-        renderFrame(0);
-        stage.dataset.emotion = emotion;
-        const s = STATES[emotion];
-        captionEl.textContent = s.caption;
-        descEl.textContent = s.desc;
-        img.alt = s.caption + "的Q版像素小鲸鱼";
-        btns.forEach(b => b.classList.toggle("active", b.dataset.whale === emotion));
-        if (!paused) play();
-      }
-
-      function setEmotionFromCluster(clusterId, clusterLabel) {
-        const target = CLUSTER_TO_WHALE[clusterId] || LABEL_MAP[clusterLabel] || "calm";
-        setEmotion(target, { forceRestart: true });
-      }
-
-      function setEmotionFromLabel(label) {
-        setEmotion(STATES[label] ? label : (LABEL_MAP[label] || CLUSTER_TO_WHALE[label] || "calm"), { forceRestart: true });
-      }
-
-      // Click emotion preview pills
-      btns.forEach(b => b.addEventListener("click", () => {
-        setEmotion(b.dataset.whale, { forceRestart: true });
-        stage.classList.remove("poked");
-        void stage.offsetWidth;
-        stage.classList.add("poked");
-      }));
-
-      // Click/poke the whale for cute squishy feedback
-      stage.addEventListener("click", () => {
-        stage.classList.remove("poked");
-        void stage.offsetWidth;
-        stage.classList.add("poked");
-        const next = emotion === "warm" ? "joy" : "warm";
-        setEmotion(next, { forceRestart: true });
-      });
-
-      // Collapse / expand toggle
-      const dock = document.getElementById("whaleDock");
-      const toggleBtn = document.getElementById("btnToggleWhale");
-      toggleBtn.addEventListener("click", () => {
-        const collapsed = dock.classList.toggle("collapsed");
-        toggleBtn.textContent = collapsed ? "展开小鲸鱼" : "收起";
-      });
-
-      // Preload all 30 frames (~170KB total) for zero-flicker instant transitions
-      Object.keys(STATES).forEach(key => {
-        for (let i = 1; i <= 6; i++) {
-          const pre = new Image();
-          pre.src = framePath(key, i);
-        }
-      });
-
-      setEmotion("calm", { forceRestart: true });
-
-      return {
-        setEmotion,
-        setEmotionFromCluster,
-        setEmotionFromLabel,
-        pause() { paused = true; stop(); },
-        resume() { if (paused) { paused = false; play(); } }
-      };
-    })();
-    window.WhaleCompanion = WhaleCompanion;
-
-    // Hook WhaleCompanion into renderMood so every AI reply emotion immediately updates the mascot
-    const _origRenderMood = renderMood;
-    renderMood = function(mood, raw) {
-      _origRenderMood(mood, raw);
-      if (appState && mood) {
-        const spec = appState.taxonomy.clusters.find(c => c.id === mood.cluster_id);
-        WhaleCompanion.setEmotionFromCluster(mood.cluster_id, spec ? spec.label : "");
-      }
-    };
-
     async function boot() {
       renderWelcome();
-      // Auto-detect whether Python backend is running; otherwise run pure browser mode (zero-install mobile/web!)
       let st = null;
       if (location.protocol === "http:" || location.protocol === "https:") {
         try {
@@ -1767,7 +1991,6 @@
           "当前为纯浏览器零依赖模式（手机/电脑直接打开即可用）：Key 仅保存在你的本机浏览器并直连 API，不经过任何第三方服务器。";
       }
 
-      // Auto-hydrate saved DeepSeek key from browser localStorage
       const rawSaved = localStorage.getItem(STORAGE_KEY);
       if (rawSaved && !st.settings.has_api_key) {
         try {
