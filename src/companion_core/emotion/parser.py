@@ -9,8 +9,11 @@ from typing import Any
 from .schema import ClusterTaxonomy, RawJudgment
 
 _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
+_THINK_OPEN_RE = re.compile(r"<think>.*$", re.DOTALL | re.IGNORECASE)
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL | re.IGNORECASE)
 _BRACE_RE = re.compile(r"\{[^{}]*\}", re.DOTALL)
+_PARTIAL_C_RE = re.compile(r'"(?:c|cluster|cluster_id|emotion|label)"\s*:\s*"([^"]+)"', re.IGNORECASE)
+_PARTIAL_P_RE = re.compile(r'"(?:p|confidence|score)"\s*:\s*([0-9]+(?:\.[0-9]+)?)', re.IGNORECASE)
 
 
 def _clamp(value: float, lo: float, hi: float) -> float:
@@ -24,8 +27,14 @@ def _to_float(value: Any, default: float) -> float:
         return default
 
 
+def _strip_think(text: str) -> str:
+    s = _THINK_RE.sub("", text)
+    s = _THINK_OPEN_RE.sub("", s)
+    return s.strip()
+
+
 def _extract_json_object(text: str) -> dict[str, Any] | None:
-    cleaned = _THINK_RE.sub("", text).strip()
+    cleaned = _strip_think(text)
     if not cleaned:
         return None
 
@@ -57,6 +66,15 @@ def _extract_json_object(text: str) -> dict[str, Any] | None:
                 return obj
         except json.JSONDecodeError:
             continue
+
+    # Truncated JSON rescue (e.g. '{"c":"warmth","p":0.9' cut off before '}')
+    cm = _PARTIAL_C_RE.search(cleaned)
+    if cm:
+        rescued: dict[str, Any] = {"c": cm.group(1)}
+        pm = _PARTIAL_P_RE.search(cleaned)
+        if pm:
+            rescued["p"] = float(pm.group(1))
+        return rescued
 
     return None
 

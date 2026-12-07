@@ -221,7 +221,7 @@ class EmotionClassifier:
                 user_prev=None if has_history else ctx_prev,
                 has_full_history=has_history,
             )
-            max_tokens = 24 if self.ultra_fast else 48
+            max_tokens = 96 if self.ultra_fast else 140
 
             try:
                 resp = self.provider.complete(
@@ -242,6 +242,25 @@ class EmotionClassifier:
                     raw_judgment = resp.direct_judgment
                 else:
                     raw_judgment = parse_llm_output(resp.content, self.taxonomy)
+                    if raw_judgment.parse_status == "fallback" and self.fallback_to_local:
+                        fb_resp = self._local_fallback.complete(
+                            system_prompt=self._system_prompt,
+                            user_prompt=user_prompt,
+                            text=cleaned,
+                            taxonomy=self.taxonomy,
+                            history=conversation_history,
+                            max_tokens=max_tokens,
+                        )
+                        if fb_resp.direct_judgment is not None:
+                            rescued = fb_resp.direct_judgment
+                            raw_judgment = RawJudgment(
+                                cluster_id=rescued.cluster_id,
+                                confidence=rescued.confidence,
+                                valence=rescued.valence,
+                                arousal=rescued.arousal,
+                                parse_status="heuristic_fallback",
+                                raw_text=resp.content.strip(),
+                            )
                 parse_ms = round((time.perf_counter() - t_parse) * 1000.0, 3)
 
             except Exception as exc:

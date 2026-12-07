@@ -31,7 +31,7 @@ def build_system_prompt(taxonomy: ClusterTaxonomy, *, ultra_fast: bool = True) -
         "硬性规则:\n"
         f"1. 仅输出单行合法JSON: {schema_line}，严禁代码块、严禁解释或多余文字。\n"
         f"2. c 必须严格为允许ID之一: [{allowed}]。\n"
-        f"3. 若AI回复简短平淡/无明显情绪倾向，选默认聚类 \"{taxonomy.default_cluster_id}\" 且将 p 设为 0.30~0.50。\n"
+        f"3. 只要AI回复带有明显欢快、暖心害羞、心疼难过或气鼓鼓吐槽语气，优先归入对应非平静类别并给出 0.75~0.96 置信度；仅在纯客套或毫无情绪起伏的陈述句时选默认聚类 \"{taxonomy.default_cluster_id}\"（p 设为 0.35~0.55）。\n"
         "4. 历史对话与用户最新提问仅用于理解语境与反讽；最终判定目标严格限定为【待判定AI最新回复】这一段AI表达出的情绪。\n"
         "AI情绪聚类表:\n"
         f"{clusters_block}"

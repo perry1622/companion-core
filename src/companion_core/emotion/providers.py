@@ -226,7 +226,9 @@ class OpenAICompatibleProvider:
             raise RuntimeError(f"LLM API returned no choices: {body[:300]}")
 
         message = choices[0].get("message") or {}
-        content = str(message.get("content") or "")
+        content = str(message.get("content") or "").strip()
+        if not content and message.get("reasoning_content"):
+            content = str(message.get("reasoning_content") or "").strip()
 
         usage_raw = data.get("usage") or {}
         cached_tokens = int(
@@ -255,7 +257,7 @@ class OpenAICompatibleProvider:
             user_prompt="【待判定AI最新回复】\n嗯嗯，我在听呢",
             text="嗯嗯，我在听呢",
             taxonomy=taxonomy,
-            max_tokens=20,
+            max_tokens=64,
         )
         return {
             "ok": True,

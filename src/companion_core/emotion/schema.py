@@ -162,10 +162,10 @@ class RawJudgment:
 class StabilizerConfig:
     """Hyperparameters governing mood inertia and hysteresis switching."""
 
-    inertia: float = 0.55
-    switch_margin: float = 0.12
-    strong_override_confidence: float = 0.86
-    low_confidence_threshold: float = 0.45
+    inertia: float = 0.35
+    switch_margin: float = 0.08
+    strong_override_confidence: float = 0.70
+    low_confidence_threshold: float = 0.38
     confirm_turns: int = 2
     half_life_seconds: float = 600.0
 

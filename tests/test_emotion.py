@@ -146,16 +146,53 @@ class TestMoodInertiaStabilizer(unittest.TestCase):
 
     def test_gentle_shift_requires_confirmation_then_switches(self) -> None:
         self.stabilizer.update(RawJudgment("joy", 0.90, 0.88, 0.78), now=100.0)
-        s2 = self.stabilizer.update(RawJudgment("warmth", 0.65, 0.82, 0.48), now=103.0)
+        s2 = self.stabilizer.update(RawJudgment("warmth", 0.58, 0.82, 0.48), now=103.0)
         self.assertEqual(s2.cluster_id, "joy")
         self.assertFalse(s2.switched)
         self.assertEqual(s2.pending_cluster_id, "warmth")
         self.assertEqual(s2.pending_streak, 1)
 
-        s3 = self.stabilizer.update(RawJudgment("warmth", 0.68, 0.82, 0.48), now=106.0)
+        s3 = self.stabilizer.update(RawJudgment("warmth", 0.62, 0.82, 0.48), now=106.0)
         self.assertEqual(s3.cluster_id, "warmth")
         self.assertTrue(s3.switched)
         self.assertIn(s3.switch_reason, {"confirmed_shift", "score_margin"})
+
+    def test_truncated_think_and_partial_json_rescue(self) -> None:
+        partial = '<think>分析中</think> {"c":"warmth","p":0.92'
+        raw = parse_llm_output(partial, self.taxonomy)
+        self.assertEqual(raw.cluster_id, "warmth")
+        self.assertAlmostEqual(raw.confidence, 0.92, places=2)
+
+    def test_empty_llm_output_rescued_by_heuristic(self) -> None:
+        class _EmptyProvider:
+            name = "stub_empty"
+            model = "stub-empty"
+
+            def complete(self, **kwargs: Any) -> Any:
+                from companion_core.emotion.providers import ProviderResponse
+                from companion_core.emotion.schema import TokenUsage
+
+                return ProviderResponse(
+                    content="<think>cut off before closing",
+                    latency_ms=12.0,
+                    usage=TokenUsage(),
+                    model=self.model,
+                    provider_name=self.name,
+                )
+
+            def warmup(self, **kwargs: Any) -> dict[str, Any]:
+                return {"ok": True}
+
+            def close(self) -> None:
+                return None
+
+        clf = EmotionClassifier(self.taxonomy, _EmptyProvider())
+        clf.classify("听着好心疼好难过呀…累坏了吧先歇一会儿")
+        res = clf.classify("欸？！突然这么直接…（脸有点热）谢谢你这么说呀，我心里暖暖的～")
+        self.assertEqual(res.raw.parse_status, "heuristic_fallback")
+        self.assertEqual(res.raw.cluster_id, "warmth")
+        self.assertEqual(res.stable.cluster_id, "warmth")
+        self.assertTrue(res.stable.switched)
 
     def test_hot_reload_taxonomy_preserves_valid_scores(self) -> None:
         self.stabilizer.update(RawJudgment("joy", 0.90, 0.88, 0.78), now=100.0)

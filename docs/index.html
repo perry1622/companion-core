@@ -792,7 +792,7 @@
           <img id="whaleSprite" class="whale-sprite" src="assets/whale/classic/calm/frame_01.png" alt="像素大肥鱼" />
         </button>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.5.0</span></h1>
+          <h1>Momo <span class="version-badge">v0.5.1</span></h1>
           <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
@@ -967,16 +967,16 @@
           <button id="btnRunBench" class="glass-btn" style="padding:4px 10px;font-size:11.5px;">测速 & 一致性</button>
         </div>
         <div class="slider-item">
-          <div><span>情绪惯性 Inertia</span><span id="valInertia">0.55</span></div>
-          <input id="rngInertia" type="range" min="0" max="0.9" step="0.05" value="0.55" />
+          <div><span>情绪惯性 Inertia</span><span id="valInertia">0.35</span></div>
+          <input id="rngInertia" type="range" min="0" max="0.9" step="0.05" value="0.35" />
         </div>
         <div class="slider-item">
-          <div><span>切换迟滞 Margin</span><span id="valMargin">0.12</span></div>
-          <input id="rngMargin" type="range" min="0" max="0.4" step="0.02" value="0.12" />
+          <div><span>切换迟滞 Margin</span><span id="valMargin">0.08</span></div>
+          <input id="rngMargin" type="range" min="0" max="0.4" step="0.02" value="0.08" />
         </div>
         <div class="slider-item">
-          <div><span>强情绪即时直切</span><span id="valStrong">0.86</span></div>
-          <input id="rngStrong" type="range" min="0.6" max="0.98" step="0.02" value="0.86" />
+          <div><span>强情绪即时直切</span><span id="valStrong">0.70</span></div>
+          <input id="rngStrong" type="range" min="0.5" max="0.98" step="0.02" value="0.70" />
         </div>
         <div id="benchBox" style="display:none;font-size:11.5px;font-family:var(--mono);color:var(--ink-soft);background:rgba(255,240,245,0.8);border-radius:12px;padding:8px 10px;line-height:1.6;"></div>
       </div>
@@ -1025,7 +1025,7 @@
       default_cluster_id: "calm",
       clusters: [
         { id: "joy", label: "开心喜悦", arduino_cmd: "1", description: "AI回复欢快兴奋、替对方高兴、俏皮幽默、雀跃欢呼或充满喜悦", examples: ["太好啦！！真替你开心呀", "哈哈笑死我了，超棒的！", "好耶，快好好奖励一下自己！"], aliases: ["happy", "excited", "delighted", "开心", "喜悦", "愉悦", "高兴", "兴奋", "雀跃"], keywords: ["太好啦", "替你开心", "哈哈", "好耶", "超棒", "发光", "奖励", "真棒", "开心", "雀跃", "喜悦"], valence: 0.88, arousal: 0.78, color: "#f59e0b", emoji: "😄" },
-        { id: "warmth", label: "温暖亲昵", arduino_cmd: "2", description: "AI回复温柔宠溺、撒娇贴贴、温暖抱抱、被夸奖后害羞脸红、表达喜爱或深情陪伴", examples: ["抱抱你，我一直都在呀", "听到你这么说心里暖暖的", "哎呀突然这么夸我，怪不好意思的～"], aliases: ["warm", "affectionate", "affection", "love", "shy", "温暖", "温柔", "亲昵", "依恋", "贴贴", "害羞", "脸红"], keywords: ["抱抱", "贴贴", "暖暖的", "陪着你", "一直都在", "喜欢你", "乖啦", "温柔", "不好意思", "脸红", "害羞", "温暖"], valence: 0.82, arousal: 0.48, color: "#ec4899", emoji: "🥰" },
+        { id: "warmth", label: "温暖亲昵", arduino_cmd: "2", description: "AI回复温柔宠溺、撒娇贴贴、温暖抱抱、被夸奖后害羞脸红、表达喜爱或深情陪伴", examples: ["抱抱你，我一直都在呀", "听到你这么说心里暖暖的", "哎呀突然这么夸我，怪不好意思的～"], aliases: ["warm", "affectionate", "affection", "love", "shy", "温暖", "温柔", "亲昵", "依恋", "贴贴", "害羞", "脸红"], keywords: ["抱抱", "贴贴", "暖暖", "陪着你", "一直都在", "喜欢你", "乖啦", "温柔", "不好意思", "脸红", "脸有点热", "脸热", "害羞", "温暖", "谢谢你", "好点了吗"], valence: 0.82, arousal: 0.48, color: "#ec4899", emoji: "🥰" },
         { id: "calm", label: "平静温和", arduino_cmd: "3", description: "AI回复语气平和自然、礼貌回应、认真思考好奇追问、日常陈述或无明显情绪起伏", examples: ["嗯嗯，我在听呢", "好呀，没问题", "让我想想，那我们慢慢聊吧"], aliases: ["neutral", "peaceful", "curious", "平静", "平稳", "温和", "中性", "好奇", "思考"], keywords: ["我在听", "没问题", "慢慢聊", "好的呀", "挺平和", "随时可以", "让我想想"], valence: 0.1, arousal: 0.25, color: "#64748b", emoji: "😌" },
         { id: "sadness", label: "委屈低落", arduino_cmd: "4", description: "AI回复难过失落、委屈叹气、心疼担忧、惋惜共情或低落轻声安抚", examples: ["听起来好让人难过呀…", "听着好心疼，累坏了吧先歇一会儿", "唔，好遗憾呀，心里空落落的"], aliases: ["sad", "down", "depressed", "upset", "caring", "worried", "悲伤", "难过", "委屈", "低落", "失落", "遗憾", "心疼", "担心"], keywords: ["难过", "委屈", "失落", "遗憾", "空落落", "叹气", "伤心", "呜呜", "心疼", "担心", "别勉强", "辛苦啦", "歇一会儿"], valence: -0.72, arousal: 0.28, color: "#3b82f6", emoji: "😔" },
         { id: "anger", label: "生气恼火", arduino_cmd: "5", description: "AI回复气鼓鼓、替对方打抱不平、傲娇赌气、强烈吐槽或明显愤怒不爽", examples: ["这也太过分了吧！气死我了", "哼，我才没有敷衍你呢！", "真的太离谱了，我站你这边出气！"], aliases: ["angry", "pouting", "annoyed", "mad", "愤怒", "生气", "恼火", "傲娇", "气鼓鼓", "烦躁", "不爽"], keywords: ["过分", "气死", "哼", "气鼓鼓", "离谱", "火大", "才不", "出气", "不讲理", "生气", "愤怒"], valence: -0.68, arousal: 0.84, color: "#ef4444", emoji: "😤" }
@@ -1033,8 +1033,13 @@
     };
 
     const COMPANION_SYSTEM_BASE =
-      "你是 Momo，一个温柔、活泼、有真实情绪表达的轻量陪伴伙伴。" +
-      "回复要自然口语化、有生动的情感色彩（通常 1~3 句话），不要机械复述情绪标签，不要说教或列出长篇条目。";
+      "你是 Momo，一只情绪鲜明、喜怒哀乐都写在脸上的可爱陪伴小鲸鱼。" +
+      "回复要自然口语化、情绪起伏鲜明生动（通常 1~3 句话），不要总是平淡客气：" +
+      "听到好消息、问候或有趣的事就真心雀跃欢呼；" +
+      "被夸奖、告白、道谢或想贴近时就热情害羞、暖心撒娇；" +
+      "对方累了、难过或委屈时就真心跟着心疼叹气；" +
+      "被怼、被敷衍或听到气人的事就直接气鼓鼓炸毛吐槽、替对方出气；" +
+      "只有纯事务性闲聊才保持平静。严禁说出情绪标签英文名或说教。";
 
     class BrowserCompanionEngine {
       constructor() {
@@ -1049,10 +1054,10 @@
           use_json_mode: true
         };
         this.stabCfg = {
-          inertia: 0.55,
-          switch_margin: 0.12,
-          strong_override_confidence: 0.86,
-          low_confidence_threshold: 0.45,
+          inertia: 0.35,
+          switch_margin: 0.08,
+          strong_override_confidence: 0.70,
+          low_confidence_threshold: 0.38,
           confirm_turns: 2,
           half_life_seconds: 600
         };
@@ -1143,7 +1148,7 @@
           "硬性规则:\n" +
           `1. 仅输出单行合法JSON: ${schema}，严禁代码块、严禁解释或多余文字。\n` +
           `2. c 必须严格为允许ID之一: [${allowed}]。\n` +
-          `3. 若AI回复简短平淡/无明显情绪倾向，选默认聚类 "${this.taxonomy.default_cluster_id}" 且将 p 设为 0.30~0.50。\n` +
+          `3. 只要AI回复带有明显欢快、暖心害羞、心疼难过或气鼓鼓吐槽语气，优先归入对应非平静类别并给出 0.75~0.96 置信度；仅在纯客套或毫无情绪起伏的陈述句时选默认聚类 "${this.taxonomy.default_cluster_id}"（p 设为 0.35~0.55）。\n` +
           "4. 历史对话与用户最新提问仅用于理解语境与反讽；最终判定目标严格限定为【待判定AI最新回复】这一段AI表达出的情绪。\n" +
           `AI情绪聚类表:\n${lines}`
         );
@@ -1155,12 +1160,23 @@
       }
 
       parseOutput(rawText) {
-        const cleaned = String(rawText || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+        const cleaned = String(rawText || "")
+          .replace(/<think>[\s\S]*?<\/think>/gi, "")
+          .replace(/<think>[\s\S]*$/gi, "")
+          .trim();
         let obj = null;
         try { obj = JSON.parse(cleaned); } catch {}
         if (!obj) {
           const m = cleaned.match(/\{[^{}]*\}/);
           if (m) { try { obj = JSON.parse(m[0]); } catch {} }
+        }
+        if (!obj) {
+          const cm = cleaned.match(/"(?:c|cluster|cluster_id|emotion|label)"\s*:\s*"([^"]+)"/i);
+          if (cm) {
+            obj = { c: cm[1] };
+            const pm = cleaned.match(/"(?:p|confidence|score)"\s*:\s*([0-9]+(?:\.[0-9]+)?)/i);
+            if (pm) obj.p = Number(pm[1]);
+          }
         }
         const def = this.getById(this.taxonomy.default_cluster_id);
         if (obj && typeof obj === "object") {
@@ -1335,7 +1351,7 @@
             model: this.settings.model,
             temperature: 0,
             top_p: 1,
-            max_tokens: this.settings.ultra_fast ? 24 : 48,
+            max_tokens: this.settings.ultra_fast ? 96 : 140,
             stream: false,
             messages
           };
@@ -1359,7 +1375,8 @@
         }
         if (!resp.ok) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 180)}`);
         const data = await resp.json();
-        const content = data?.choices?.[0]?.message?.content || "";
+        const msgObj = data?.choices?.[0]?.message || {};
+        const content = String(msgObj.content || "").trim() || String(msgObj.reasoning_content || "").trim();
         const u = data?.usage || {};
         return {
           raw: this.parseOutput(content),
@@ -1394,6 +1411,9 @@
           try {
             const out = await this.callLlmClassify(cleaned, historyWithUser);
             raw = out.raw; llm_ms = out.llm_ms; usage = out.usage;
+            if (raw.parse_status === "fallback") {
+              raw = { ...h, parse_status: "heuristic_fallback", raw_text: raw.raw_text || "(empty LLM output)" };
+            }
           } catch (err) {
             error = err.message;
             raw = h;
@@ -1498,7 +1518,7 @@
         }
 
         const em = await this.classifyReply(replyText, historyWithUser);
-        onEmotion(em);
+        await onEmotion(em);
 
         this.chatHistory.push({ role: "user", content: userText }, { role: "assistant", content: replyText });
         if (this.chatHistory.length > 60) this.chatHistory = this.chatHistory.slice(-60);
@@ -1704,6 +1724,7 @@
       let reader = null;
       let reading = false;
       let ready = false;
+      let lastSentCmd = null;
       let backendConnected = false;
       let backendPortLabel = "";
       let logs = [];
@@ -1809,13 +1830,18 @@
             await new Promise(r => setTimeout(r, 1800));
             if (port === selected) {
               ready = true;
+              lastSentCmd = null;
               addLog("sys", "UNO R3 已就绪，将随 AI 回复情绪自动执行");
               updateUI();
               toast("Arduino UNO R3 已连接（9600 baud）");
             }
           } catch (err) {
             if (err && err.name === "NotFoundError") return;
-            toast("连接 UNO R3 失败: " + (err?.message || err));
+            const rawMsg = String(err?.message || err || "");
+            const hint = rawMsg.toLowerCase().includes("failed to open serial port")
+              ? "串口打开失败：请先完全关闭 Arduino IDE，确认没选成蓝牙 COM 口，或拔插 USB 线重试"
+              : `连接 UNO R3 失败: ${rawMsg}`;
+            toast(hint);
             await disconnect();
           }
           return;
@@ -1848,6 +1874,7 @@
         if (transport === "webserial") {
           reading = false;
           ready = false;
+          lastSentCmd = null;
           try { await reader?.cancel(); } catch {}
           try { writer?.releaseLock(); } catch {}
           try { await port?.close(); } catch {}
@@ -1875,6 +1902,7 @@
           try {
             const data = new TextEncoder().encode(`${clean}\n`);
             await writer.write(data);
+            lastSentCmd = clean === "0" ? null : clean;
             addLog("tx", `CMD ${clean} (${MODE_NAME[clean]})`);
             return { sent: true, cmd: clean, mode: MODE_NAME[clean], emotion_id: emotionId, reason: "ok" };
           } catch (err) {
@@ -1940,7 +1968,9 @@
         const cmd = resolveCmd(em.stable.cluster_id, em.stable_cluster);
         if (!cmd) return null;
         const mode = selTrigger.value;
-        const shouldFire = (mode === "every_turn") || !!em.stable.switched || (em.stable.turn_count === 1 && cmd !== "3");
+        const shouldFire = (mode === "every_turn")
+          || !!em.stable.switched
+          || (lastSentCmd !== cmd && (lastSentCmd !== null || cmd !== "3"));
         if (!shouldFire) return { sent: false, cmd, mode: MODE_NAME[cmd], reason: "unchanged_mood" };
 
         return await sendCommand(cmd, em.stable.cluster_id);
@@ -2175,6 +2205,9 @@
       const disp = hwDispatch || em.arduino_dispatch;
       const cmdCode = disp?.cmd || ArduinoLink.resolveCmd(em.stable.cluster_id, em.stable_cluster) || "-";
       const hwTag = disp?.sent ? ` · UNO已发 #${cmdCode}` : "";
+      const hwStatusText = disp?.sent
+        ? `已发 #${cmdCode}`
+        : (disp?.reason === "unchanged_mood" ? `未重发(同情绪 #${cmdCode})` : (disp?.reason === "auto_sync_disabled" ? "自动联动已关闭" : "未连接"));
       refs.pill.innerHTML = `
         <span>${em.stable_cluster.emoji}</span>
         <strong style="color:${em.stable_cluster.color}">${escapeHtml(em.stable_cluster.label)}</strong>
@@ -2182,7 +2215,7 @@
         <span class="ms">${em.timing.total_ms.toFixed(0)}ms${escapeHtml(hwTag)}</span>
       `;
       refs.detail.innerHTML = `
-        AI 回复瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}%) → 惯性 Stable: ${escapeHtml(em.stable.cluster_id)} (UNO #${escapeHtml(cmdCode)})<br/>
+        AI 回复瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}% · ${escapeHtml(em.raw.parse_status || "ok")}) → 惯性 Stable: ${escapeHtml(em.stable.cluster_id)} · UNO: ${escapeHtml(hwStatusText)}<br/>
         V:${em.stable.ema_valence >= 0 ? "+" : ""}${em.stable.ema_valence.toFixed(2)} · A:${em.stable.ema_arousal.toFixed(2)} · 判定耗时:${em.timing.llm_ms.toFixed(0)}ms${flags.length ? " · " + escapeHtml(flags.join(" / ")) : ""}${em.error ? "<br/>⚠ API 异常已降级: " + escapeHtml(em.error) : ""}
       `;
     }
