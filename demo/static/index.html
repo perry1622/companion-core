@@ -112,55 +112,88 @@
       gap: 12px;
       min-width: 0;
     }
-    .whale-avatar-badge {
-      position: relative;
-      width: 62px;
-      height: 48px;
-      border-radius: 17px;
-      background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 232, 242, 0.68) 100%);
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-      box-shadow: inset 0 2px 8px rgba(244, 127, 166, 0.12), 0 6px 16px rgba(198, 102, 138, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .menu-btn {
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
       cursor: pointer;
       flex-shrink: 0;
       padding: 0;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(198, 102, 138, 0.10);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
-    .whale-avatar-badge:hover {
-      transform: translateY(-1px) scale(1.04);
-      box-shadow: inset 0 2px 8px rgba(244, 127, 166, 0.16), 0 10px 22px rgba(232, 98, 144, 0.20);
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 18px rgba(232, 98, 144, 0.16);
     }
-    .whale-avatar-badge.pulse {
-      animation: whalePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Draggable Pixel Whale Perched on Composer Input Box */
+    .whale-perch {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 12;
+      width: 112px;
+      height: 90px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1), top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .whale-perch.dragging {
+      cursor: grabbing;
+      transition: none;
+      z-index: 20;
+    }
+    .whale-perch.dragging .whale-sprite {
+      transform: scale(1.07) translateY(-3px) !important;
+      filter: drop-shadow(0 12px 16px rgba(178, 72, 114, 0.28));
+      animation: none !important;
+    }
+    .whale-perch.pulse .whale-sprite {
+      animation: whalePop 0.44s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     @keyframes whalePop {
       0% { transform: scale(1, 1); }
-      35% { transform: scale(1.13, 0.88); }
+      35% { transform: scale(1.13, 0.87); }
       70% { transform: scale(0.95, 1.07); }
       100% { transform: scale(1, 1); }
     }
     .whale-sprite {
-      width: 54px;
-      height: 44px;
+      width: 112px;
+      height: 90px;
       object-fit: contain;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       user-select: none;
+      -webkit-user-drag: none;
       pointer-events: none;
-      filter: drop-shadow(0 3px 5px rgba(80, 96, 190, 0.18));
+      filter: drop-shadow(0 6px 10px rgba(140, 82, 138, 0.20));
+      transition: transform 0.18s ease, filter 0.18s ease;
     }
-    .whale-avatar-badge[data-emotion="calm"] .whale-sprite { animation: gentleFloat 2.6s ease-in-out infinite; }
-    .whale-avatar-badge[data-emotion="warm"] .whale-sprite { animation: gentleFloat 2.0s ease-in-out infinite; }
-    .whale-avatar-badge[data-emotion="sad"] .whale-sprite { animation: sadSway 2.9s ease-in-out infinite; }
+    .whale-perch[data-emotion="calm"] .whale-sprite { animation: gentleFloat 2.8s ease-in-out infinite; }
+    .whale-perch[data-emotion="warm"] .whale-sprite { animation: gentleFloat 2.1s ease-in-out infinite; }
+    .whale-perch[data-emotion="sad"] .whale-sprite { animation: sadSway 3.0s ease-in-out infinite; }
     @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0.5px); }
-      50% { transform: translateY(-2.5px); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
     }
     @keyframes sadSway {
       0%, 100% { transform: translateY(1px); }
-      50% { transform: translateY(3px); }
+      50% { transform: translateY(4px); }
     }
 
     .title-group { min-width: 0; }
@@ -243,7 +276,7 @@
     .chat-feed {
       flex: 1;
       overflow-y: auto;
-      padding: 22px 24px 16px;
+      padding: 22px 24px 62px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -765,13 +798,13 @@
       body { padding: 0; }
       .app-shell { width: 100%; height: 100dvh; border-radius: 0; border: none; }
       .topbar { padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px; gap: 8px; }
-      .whale-avatar-badge { width: 50px; height: 40px; border-radius: 14px; }
-      .whale-sprite { width: 44px; height: 35px; }
+      .menu-btn { width: 34px; height: 34px; border-radius: 11px; }
+      .whale-perch, .whale-sprite { width: 82px; height: 66px; }
       .version-badge, .subtitle, .api-full { display: none; }
       .topbar-actions { gap: 6px; }
       .glass-btn { padding: 6px 10px; font-size: 12px; }
       .glass-btn.icon-only { width: 32px; height: 32px; padding: 6px; }
-      .chat-feed { padding: 14px 12px 10px; }
+      .chat-feed { padding: 14px 12px 48px; }
       .composer-dock { padding: 8px 10px calc(12px + env(safe-area-inset-bottom, 0px)); }
       .msg-row { max-width: 90%; }
       .grid-2 { grid-template-columns: 1fr; }
@@ -785,14 +818,18 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <main class="app-shell">
-    <header class="topbar">
+  <main id="appShell" class="app-shell">
+    <header id="topbar" class="topbar">
       <div class="identity">
-        <button id="whaleBadge" class="whale-avatar-badge" type="button" data-emotion="calm" title="点击切换大肥鱼形象与查看情绪状态">
-          <img id="whaleSprite" class="whale-sprite" src="assets/whale/classic/calm/frame_01.png" alt="像素大肥鱼" />
+        <button id="btnMenu" class="menu-btn" type="button" aria-label="打开菜单" title="打开菜单：切换大肥鱼形象、连接 Arduino 与查看情绪状态">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
         </button>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.5.1</span></h1>
+          <h1>Momo <span class="version-badge">v0.5.2</span></h1>
           <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
@@ -819,8 +856,12 @@
 
     <section id="chatFeed" class="chat-feed" aria-live="polite"></section>
 
+    <div id="whalePerch" class="whale-perch" data-emotion="calm" role="img" aria-label="像素大肥鱼" title="按住可拖动大肥鱼 · 双击回到输入框上">
+      <img id="whaleSprite" class="whale-sprite" src="assets/whale/classic/calm/frame_01.png" alt="像素大肥鱼" draggable="false" />
+    </div>
+
     <footer class="composer-dock">
-      <div class="composer-box">
+      <div id="composerBox" class="composer-box">
         <textarea id="chatInput" rows="1" placeholder="和 Momo 聊点什么吧..."></textarea>
         <button id="btnSend" class="send-btn" aria-label="发送消息">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -918,8 +959,8 @@
         <div class="arduino-opts">
           <label><input id="chkArduinoAuto" type="checkbox" checked /> AI 回复自动联动</label>
           <select id="selArduinoTrigger" class="arduino-select" aria-label="触发策略">
-            <option value="on_switch">情绪切换时触发</option>
-            <option value="every_turn">每次回复都触发</option>
+            <option value="on_switch">仅情绪切换（忽略延续）</option>
+            <option value="every_turn">含情绪延续（每轮响应）</option>
           </select>
         </div>
         <div id="arduinoModes" class="arduino-modes" aria-label="Arduino 5 类情绪指令映射">
@@ -1581,8 +1622,12 @@
       };
 
       const img = document.getElementById("whaleSprite");
-      const badge = document.getElementById("whaleBadge");
+      const perch = document.getElementById("whalePerch");
+      const shell = document.getElementById("appShell");
+      const topbar = document.getElementById("topbar");
+      const composerBox = document.getElementById("composerBox");
       const skinCards = Array.from(document.querySelectorAll(".skin-card"));
+      const POS_STORAGE_KEY = "companion_core_whale_pos_v1";
 
       let skin = localStorage.getItem(SKIN_STORAGE_KEY) === "chibi" ? "chibi" : "classic";
       let emotion = "calm";
@@ -1592,7 +1637,127 @@
       let cycle = 0;
       const preloadedSkins = new Set();
 
+      // Position state: perched on composer rim by default (right side facing left across input)
+      let posState = { perched: true, xRatio: 0.84, x: null, y: null };
+      try {
+        const saved = JSON.parse(localStorage.getItem(POS_STORAGE_KEY) || "null");
+        if (saved && typeof saved === "object") posState = { ...posState, ...saved };
+      } catch {}
+
       const framePath = (sk, emo, n) => `assets/whale/${sk}/${emo}/frame_${String(n).padStart(2, "0")}.png`;
+
+      function getBounds() {
+        const sr = shell.getBoundingClientRect();
+        const tr = topbar.getBoundingClientRect();
+        const cr = composerBox.getBoundingClientRect();
+        const w = perch.offsetWidth || 112;
+        const h = perch.offsetHeight || 90;
+        const minX = 6;
+        const maxX = Math.max(minX, sr.width - w - 6);
+        const minY = Math.max(8, tr.height - 2);
+        const maxY = Math.max(minY, sr.height - h - 6);
+        const bellyOverlap = w >= 100 ? 15 : 11;
+        const perchY = Math.max(minY, Math.min(maxY, (cr.top - sr.top) - h + bellyOverlap));
+        const compMinX = Math.max(minX, (cr.left - sr.left) + 8);
+        const compMaxX = Math.min(maxX, (cr.right - sr.left) - w - 12);
+        return { sr, w, h, minX, maxX, minY, maxY, perchY, compMinX, compMaxX };
+      }
+
+      function applyPosition(left, top) {
+        perch.style.left = `${Math.round(left)}px`;
+        perch.style.top = `${Math.round(top)}px`;
+      }
+
+      function syncPosition() {
+        const b = getBounds();
+        if (posState.perched) {
+          const span = Math.max(0, b.compMaxX - b.compMinX);
+          const x = b.compMinX + span * Math.max(0, Math.min(1, posState.xRatio ?? 0.84));
+          applyPosition(x, b.perchY);
+        } else {
+          const x = Math.max(b.minX, Math.min(b.maxX, (posState.x ?? b.compMaxX)));
+          const y = Math.max(b.minY, Math.min(b.maxY, (posState.y ?? b.perchY)));
+          applyPosition(x, y);
+        }
+      }
+
+      function savePos() {
+        try { localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(posState)); } catch {}
+      }
+
+      function resetToComposer() {
+        posState = { perched: true, xRatio: 0.84, x: null, y: null };
+        savePos();
+        syncPosition();
+        popBadge();
+      }
+
+      // Smooth pointer dragging (desktop mouse + mobile touch)
+      let dragActive = false;
+      let dragMoved = false;
+      let startClientX = 0, startClientY = 0;
+      let startLeft = 0, startTop = 0;
+      let curLeft = 0, curTop = 0;
+
+      perch.addEventListener("pointerdown", e => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        dragActive = true;
+        dragMoved = false;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+        startLeft = parseFloat(perch.style.left) || 0;
+        startTop = parseFloat(perch.style.top) || 0;
+        curLeft = startLeft;
+        curTop = startTop;
+        perch.setPointerCapture(e.pointerId);
+        perch.classList.add("dragging");
+      });
+
+      perch.addEventListener("pointermove", e => {
+        if (!dragActive) return;
+        const dx = e.clientX - startClientX;
+        const dy = e.clientY - startClientY;
+        if (!dragMoved && Math.hypot(dx, dy) > 5) dragMoved = true;
+        if (!dragMoved) return;
+        const b = getBounds();
+        curLeft = Math.max(b.minX, Math.min(b.maxX, startLeft + dx));
+        curTop = Math.max(b.minY, Math.min(b.maxY, startTop + dy));
+        applyPosition(curLeft, curTop);
+      });
+
+      function finishDrag(e) {
+        if (!dragActive) return;
+        dragActive = false;
+        perch.classList.remove("dragging");
+        try { perch.releasePointerCapture(e.pointerId); } catch {}
+        if (!dragMoved) {
+          popBadge();
+          return;
+        }
+        const b = getBounds();
+        const nearComposer = Math.abs(curTop - b.perchY) <= 24 && curLeft >= b.compMinX - 18 && curLeft <= b.compMaxX + 18;
+        if (nearComposer) {
+          const span = Math.max(1, b.compMaxX - b.compMinX);
+          const clampedX = Math.max(b.compMinX, Math.min(b.compMaxX, curLeft));
+          posState = { perched: true, xRatio: +((clampedX - b.compMinX) / span).toFixed(4), x: null, y: null };
+        } else {
+          posState = { perched: false, xRatio: 0.84, x: Math.round(curLeft), y: Math.round(curTop) };
+        }
+        savePos();
+        syncPosition();
+        popBadge();
+      }
+      perch.addEventListener("pointerup", finishDrag);
+      perch.addEventListener("pointercancel", finishDrag);
+      perch.addEventListener("dblclick", () => {
+        resetToComposer();
+        toast("大肥鱼已回到输入框上");
+      });
+
+      window.addEventListener("resize", () => requestAnimationFrame(syncPosition));
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => requestAnimationFrame(syncPosition)).observe(composerBox);
+      }
 
       function preloadSkin(sk) {
         if (preloadedSkins.has(sk)) return;
@@ -1639,9 +1804,9 @@
       }
 
       function popBadge() {
-        badge.classList.remove("pulse");
-        void badge.offsetWidth;
-        badge.classList.add("pulse");
+        perch.classList.remove("pulse");
+        void perch.offsetWidth;
+        perch.classList.add("pulse");
       }
 
       function setSkin(nextSkin) {
@@ -1660,7 +1825,7 @@
         emotion = mapped;
         cycle = 0;
         renderFrame(0);
-        badge.dataset.emotion = emotion;
+        perch.dataset.emotion = emotion;
         if (animatePulse && changed) popBadge();
         if (!paused) play();
       }
@@ -1682,12 +1847,15 @@
       preloadSkin(skin);
       setSkin(skin);
       setEmotion("calm");
+      requestAnimationFrame(syncPosition);
 
       return {
         setSkin,
         setEmotion,
         setEmotionFromCluster,
         setEmotionFromLabel,
+        syncPosition,
+        resetToComposer,
         pause() { paused = true; stop(); },
         resume() { if (paused) { paused = false; play(); } }
       };
@@ -1992,7 +2160,14 @@
         updateUI();
       }
 
+      const TRIGGER_STORAGE_KEY = "companion_core_arduino_trigger_v1";
+      try {
+        const savedTrig = localStorage.getItem(TRIGGER_STORAGE_KEY);
+        if (savedTrig === "on_switch" || savedTrig === "every_turn") selTrigger.value = savedTrig;
+      } catch {}
+
       async function syncBackendConfig() {
+        try { localStorage.setItem(TRIGGER_STORAGE_KEY, selTrigger.value); } catch {}
         if (!useBackend) return;
         try {
           await apiJson("/api/arduino/config", {
@@ -2150,7 +2325,7 @@
       const row = document.createElement("div");
       row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！每次我回复你时，左上角的小大肥鱼和 Arduino UNO R3 气动装置都会按 5 类标准情绪（喜悦/温暖/平静/低落/生气）实时同步动作。点击小大肥鱼或右上角情绪胶囊可以切换形象或连接 Arduino 哦。</div>
+        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！每次我回复你时，趴在输入框上的大肥鱼和 Arduino UNO R3 气动装置都会按 5 类标准情绪（喜悦/温暖/平静/低落/生气）实时同步动作。按住大肥鱼可以随意拖动，点左上角菜单键可以切换形象或连接 Arduino 哦。</div>
         <div class="starter-wrap" id="starterWrap">
           ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
         </div>
@@ -2326,6 +2501,7 @@
     function resizeInput() {
       chatInput.style.height = "auto";
       chatInput.style.height = Math.min(chatInput.scrollHeight, 112) + "px";
+      WhaleCompanion.syncPosition();
     }
     chatInput.addEventListener("input", resizeInput);
     chatInput.addEventListener("keydown", e => {
@@ -2350,8 +2526,8 @@
     document.getElementById("btnCloseApi").addEventListener("click", () => apiOverlay.classList.remove("open"));
     apiOverlay.addEventListener("click", e => { if (e.target === apiOverlay) apiOverlay.classList.remove("open"); });
 
+    document.getElementById("btnMenu").addEventListener("click", () => drawerOverlay.classList.add("open"));
     document.getElementById("btnMoodPill").addEventListener("click", () => drawerOverlay.classList.add("open"));
-    document.getElementById("whaleBadge").addEventListener("click", () => drawerOverlay.classList.add("open"));
     document.getElementById("btnCloseDrawer").addEventListener("click", () => drawerOverlay.classList.remove("open"));
     drawerOverlay.addEventListener("click", e => { if (e.target === drawerOverlay) drawerOverlay.classList.remove("open"); });
 
