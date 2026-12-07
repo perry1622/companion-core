@@ -25,12 +25,15 @@ from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse  # n
 from pydantic import BaseModel, Field  # noqa: E402
 
 from companion_core import (  # noqa: E402
+    ARDUINO_DEFAULT_BAUDRATE,
+    ArduinoSerialBridge,
     ClusterTaxonomy,
     EmotionClassifier,
     LocalHeuristicProvider,
     OpenAICompatibleProvider,
     RuntimeSettings,
     StabilizerConfig,
+    resolve_arduino_command,
 )
 from companion_core.emotion import generate_local_companion_reply  # noqa: E402
 
@@ -80,18 +83,38 @@ class RuntimeConfigPatch(BaseModel):
 
 class BenchmarkRequest(BaseModel):
     trajectory: list[str] | None = None
-    repeat_probe: str = "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！"
+    repeat_probe: str = "听到你这么说心里暖暖的，抱抱你，我一直都在陪着你呀～"
     repeat_count: int = Field(default=3, ge=1, le=10)
 
 
-class DemoRuntime:
-    """Holds live settings, EmotionClassifier, and lightweight conversation history."""
+class ArduinoConnectRequest(BaseModel):
+    port: str = Field(..., min_length=1, max_length=200)
+    baudrate: int = Field(default=ARDUINO_DEFAULT_BAUDRATE, ge=300, le=1000000)
 
-    def __init__(self, settings: RuntimeSettings | None = None) -> None:
+
+class ArduinoSendRequest(BaseModel):
+    cmd: str | None = None
+    emotion_id: str | None = None
+
+
+class ArduinoConfigPatch(BaseModel):
+    auto_sync: bool | None = None
+    trigger_mode: str | None = None  # on_switch | every_turn
+
+
+class DemoRuntime:
+    """Holds live settings, EmotionClassifier, Arduino serial bridge, and chat history."""
+
+    def __init__(
+        self,
+        settings: RuntimeSettings | None = None,
+        arduino: ArduinoSerialBridge | None = None,
+    ) -> None:
         self.settings = settings or RuntimeSettings.from_env()
         self.default_clusters_path = self.settings.clusters_path
         self.taxonomy = ClusterTaxonomy.from_json_file(self.default_clusters_path)
         self.classifier = EmotionClassifier.from_settings(self.settings, taxonomy=self.taxonomy)
+        self.arduino = arduino or ArduinoSerialBridge()
         self.chat_history: deque[dict[str, str]] = deque(maxlen=60)
         self.last_user_message: str | None = None
 
@@ -114,6 +137,8 @@ class DemoRuntime:
         self.classifier.reset()
         self.chat_history.clear()
         self.last_user_message = None
+        if self.arduino.connected:
+            self.arduino.send_stop()
 
     def build_reply_messages(self, user_text: str) -> list[dict[str, str]]:
         messages: list[dict[str, str]] = [{"role": "system", "content": COMPANION_SYSTEM_BASE}]
@@ -138,6 +163,7 @@ class DemoRuntime:
             "stabilizer_config": self.classifier.stabilizer.config.to_dict(),
             "mood_state": self.classifier.stabilizer.snapshot().to_dict(),
             "taxonomy": self.classifier.taxonomy.to_dict(),
+            "arduino": self.arduino.status(),
         }
 
 
@@ -145,9 +171,12 @@ def _sse_frame(event: str, data: dict[str, Any]) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
-    runtime = DemoRuntime(settings)
-    app = FastAPI(title="companion-core · Momo Emotion Companion", version="0.2.0")
+def create_app(
+    settings: RuntimeSettings | None = None,
+    arduino: ArduinoSerialBridge | None = None,
+) -> FastAPI:
+    runtime = DemoRuntime(settings, arduino=arduino)
+    app = FastAPI(title="companion-core · Momo Emotion Companion", version="0.5.0")
     app.state.runtime = runtime
 
     @app.get("/", response_class=HTMLResponse)
@@ -236,10 +265,20 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                 bypass_fast_path=req.bypass_fast_path,
             )
         )
+        arduino_dispatch = await anyio.to_thread.run_sync(
+            lambda: runtime.arduino.dispatch_from_classification(
+                cluster_id=emotion_res.stable.cluster_id,
+                switched=emotion_res.stable.switched,
+                turn_count=emotion_res.stable.turn_count,
+                cluster_spec=emotion_res.stable_cluster,
+            )
+        )
 
         runtime.record_turn(cleaned, reply_text)
+        em_payload = emotion_res.to_dict()
+        em_payload["arduino_dispatch"] = arduino_dispatch
         return {
-            "emotion": emotion_res.to_dict(),
+            "emotion": em_payload,
             "reply": reply_text,
             "reply_ms": reply_ms,
             "reply_error": reply_error,
@@ -310,7 +349,17 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
                     bypass_fast_path=req.bypass_fast_path,
                 )
             )
-            yield _sse_frame("emotion", emotion_res.to_dict())
+            arduino_dispatch = await anyio.to_thread.run_sync(
+                lambda: runtime.arduino.dispatch_from_classification(
+                    cluster_id=emotion_res.stable.cluster_id,
+                    switched=emotion_res.stable.switched,
+                    turn_count=emotion_res.stable.turn_count,
+                    cluster_spec=emotion_res.stable_cluster,
+                )
+            )
+            em_payload = emotion_res.to_dict()
+            em_payload["arduino_dispatch"] = arduino_dispatch
+            yield _sse_frame("emotion", em_payload)
 
             runtime.record_turn(cleaned, reply_text)
             yield _sse_frame(
@@ -333,10 +382,63 @@ def create_app(settings: RuntimeSettings | None = None) -> FastAPI:
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
 
+    @app.get("/api/arduino/status")
+    async def arduino_status() -> dict[str, Any]:
+        return runtime.arduino.status()
+
+    @app.get("/api/arduino/ports")
+    async def arduino_ports() -> dict[str, Any]:
+        ports = await anyio.to_thread.run_sync(runtime.arduino.list_ports)
+        return {"ports": ports, "pyserial_available": runtime.arduino.pyserial_available}
+
+    @app.post("/api/arduino/connect")
+    async def arduino_connect(req: ArduinoConnectRequest) -> dict[str, Any]:
+        try:
+            return await anyio.to_thread.run_sync(
+                lambda: runtime.arduino.connect(req.port, baudrate=req.baudrate)
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/arduino/disconnect")
+    async def arduino_disconnect() -> dict[str, Any]:
+        return await anyio.to_thread.run_sync(runtime.arduino.disconnect)
+
+    @app.put("/api/arduino/config")
+    async def arduino_config(patch: ArduinoConfigPatch) -> dict[str, Any]:
+        return runtime.arduino.configure(auto_sync=patch.auto_sync, trigger_mode=patch.trigger_mode)
+
+    @app.post("/api/arduino/send")
+    async def arduino_send(req: ArduinoSendRequest) -> dict[str, Any]:
+        cmd = req.cmd
+        if not cmd and req.emotion_id:
+            spec = runtime.classifier.taxonomy.get(req.emotion_id).to_dict() if req.emotion_id in runtime.classifier.taxonomy.ids else None
+            cmd = resolve_arduino_command(req.emotion_id, spec)
+        if not cmd:
+            raise HTTPException(status_code=400, detail="请提供有效的 Arduino 指令（0~5）或情绪 ID")
+        try:
+            res = await anyio.to_thread.run_sync(
+                lambda: runtime.arduino.send_command(cmd, emotion_id=req.emotion_id)
+            )
+            res["status"] = runtime.arduino.status()
+            return res
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/arduino/stop")
+    async def arduino_stop() -> dict[str, Any]:
+        res = await anyio.to_thread.run_sync(runtime.arduino.send_stop)
+        res["status"] = runtime.arduino.status()
+        return res
+
     @app.post("/api/reset")
     async def reset() -> dict[str, Any]:
         runtime.reset_session()
-        return {"ok": True, "mood_state": runtime.classifier.stabilizer.snapshot().to_dict()}
+        return {
+            "ok": True,
+            "mood_state": runtime.classifier.stabilizer.snapshot().to_dict(),
+            "arduino": runtime.arduino.status(),
+        }
 
     @app.post("/api/warmup")
     async def warmup() -> dict[str, Any]:

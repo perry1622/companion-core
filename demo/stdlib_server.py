@@ -22,12 +22,15 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from companion_core import (  # noqa: E402
+    ARDUINO_DEFAULT_BAUDRATE,
+    ArduinoSerialBridge,
     ClusterTaxonomy,
     EmotionClassifier,
     LocalHeuristicProvider,
     OpenAICompatibleProvider,
     RuntimeSettings,
     StabilizerConfig,
+    resolve_arduino_command,
 )
 from companion_core.emotion import generate_local_companion_reply  # noqa: E402
 
@@ -40,11 +43,16 @@ COMPANION_SYSTEM_BASE = (
 
 
 class StdlibRuntime:
-    def __init__(self, settings: RuntimeSettings | None = None) -> None:
+    def __init__(
+        self,
+        settings: RuntimeSettings | None = None,
+        arduino: ArduinoSerialBridge | None = None,
+    ) -> None:
         self.settings = settings or RuntimeSettings.from_env()
         self.default_clusters_path = self.settings.clusters_path
         self.taxonomy = ClusterTaxonomy.from_json_file(self.default_clusters_path)
         self.classifier = EmotionClassifier.from_settings(self.settings, taxonomy=self.taxonomy)
+        self.arduino = arduino or ArduinoSerialBridge()
         self.chat_history: deque[dict[str, str]] = deque(maxlen=60)
         self.last_user_message: str | None = None
 
@@ -67,6 +75,8 @@ class StdlibRuntime:
         self.classifier.reset()
         self.chat_history.clear()
         self.last_user_message = None
+        if self.arduino.connected:
+            self.arduino.send_stop()
 
     def build_reply_messages(self, user_text: str) -> list[dict[str, str]]:
         messages: list[dict[str, str]] = [{"role": "system", "content": COMPANION_SYSTEM_BASE}]
@@ -91,6 +101,7 @@ class StdlibRuntime:
             "stabilizer_config": self.classifier.stabilizer.config.to_dict(),
             "mood_state": self.classifier.stabilizer.snapshot().to_dict(),
             "taxonomy": self.classifier.taxonomy.to_dict(),
+            "arduino": self.arduino.status(),
         }
 
 
@@ -98,8 +109,9 @@ def create_stdlib_server(
     host: str = "127.0.0.1",
     port: int = 8000,
     settings: RuntimeSettings | None = None,
+    arduino: ArduinoSerialBridge | None = None,
 ) -> ThreadingHTTPServer:
-    runtime = StdlibRuntime(settings)
+    runtime = StdlibRuntime(settings, arduino=arduino)
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -170,6 +182,18 @@ def create_stdlib_server(
                 return
             if path == "/api/clusters":
                 self._send_json(200, runtime.classifier.taxonomy.to_dict())
+                return
+            if path == "/api/arduino/status":
+                self._send_json(200, runtime.arduino.status())
+                return
+            if path == "/api/arduino/ports":
+                self._send_json(
+                    200,
+                    {
+                        "ports": runtime.arduino.list_ports(),
+                        "pyserial_available": runtime.arduino.pyserial_available,
+                    },
+                )
                 return
             self._send_json(404, {"detail": "Not found"})
 
@@ -258,6 +282,14 @@ def create_stdlib_server(
                 self._send_json(200, runtime.state_payload())
                 return
 
+            if path == "/api/arduino/config":
+                st = runtime.arduino.configure(
+                    auto_sync=patch.get("auto_sync"),
+                    trigger_mode=patch.get("trigger_mode"),
+                )
+                self._send_json(200, st)
+                return
+
             self._send_json(404, {"detail": "Not found"})
 
         def do_POST(self) -> None:  # noqa: N802
@@ -268,9 +300,58 @@ def create_stdlib_server(
                 self._send_json(400, {"detail": f"Invalid JSON: {exc}"})
                 return
 
+            if path == "/api/arduino/connect":
+                try:
+                    st = runtime.arduino.connect(
+                        str(body.get("port") or ""),
+                        baudrate=int(body.get("baudrate") or ARDUINO_DEFAULT_BAUDRATE),
+                    )
+                    self._send_json(200, st)
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path == "/api/arduino/disconnect":
+                self._send_json(200, runtime.arduino.disconnect())
+                return
+
+            if path == "/api/arduino/send":
+                cmd = body.get("cmd")
+                emotion_id = body.get("emotion_id")
+                if not cmd and emotion_id:
+                    spec = (
+                        runtime.classifier.taxonomy.get(emotion_id).to_dict()
+                        if emotion_id in runtime.classifier.taxonomy.ids
+                        else None
+                    )
+                    cmd = resolve_arduino_command(emotion_id, spec)
+                if not cmd:
+                    self._send_json(400, {"detail": "请提供有效的 Arduino 指令（0~5）或情绪 ID"})
+                    return
+                try:
+                    res = runtime.arduino.send_command(str(cmd), emotion_id=emotion_id)
+                    res["status"] = runtime.arduino.status()
+                    self._send_json(200, res)
+                except Exception as exc:
+                    self._send_json(400, {"detail": str(exc)})
+                return
+
+            if path == "/api/arduino/stop":
+                res = runtime.arduino.send_stop()
+                res["status"] = runtime.arduino.status()
+                self._send_json(200, res)
+                return
+
             if path == "/api/reset":
                 runtime.reset_session()
-                self._send_json(200, {"ok": True, "mood_state": runtime.classifier.stabilizer.snapshot().to_dict()})
+                self._send_json(
+                    200,
+                    {
+                        "ok": True,
+                        "mood_state": runtime.classifier.stabilizer.snapshot().to_dict(),
+                        "arduino": runtime.arduino.status(),
+                    },
+                )
                 return
 
             if path == "/api/clusters/reset":
@@ -292,7 +373,7 @@ def create_stdlib_server(
             if path == "/api/benchmark":
                 rep = runtime.classifier.run_benchmark(
                     trajectory=body.get("trajectory"),
-                    repeat_probe=str(body.get("repeat_probe") or "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！"),
+                    repeat_probe=str(body.get("repeat_probe") or "听到你这么说心里暖暖的，抱抱你，我一直都在陪着你呀～"),
                     repeat_count=int(body.get("repeat_count") or 3),
                 )
                 self._send_json(200, rep)
@@ -345,11 +426,19 @@ def create_stdlib_server(
                     conversation_history=history_with_user,
                     user_prev=text,
                 )
+                arduino_dispatch = runtime.arduino.dispatch_from_classification(
+                    cluster_id=em.stable.cluster_id,
+                    switched=em.stable.switched,
+                    turn_count=em.stable.turn_count,
+                    cluster_spec=em.stable_cluster,
+                )
                 runtime.record_turn(text, reply_text)
+                em_payload = em.to_dict()
+                em_payload["arduino_dispatch"] = arduino_dispatch
                 self._send_json(
                     200,
                     {
-                        "emotion": em.to_dict(),
+                        "emotion": em_payload,
                         "reply": reply_text,
                         "reply_ms": reply_ms,
                         "reply_error": reply_error,
@@ -405,7 +494,15 @@ def create_stdlib_server(
                     conversation_history=history_with_user,
                     user_prev=text,
                 )
-                self._write_sse("emotion", em.to_dict())
+                arduino_dispatch = runtime.arduino.dispatch_from_classification(
+                    cluster_id=em.stable.cluster_id,
+                    switched=em.stable.switched,
+                    turn_count=em.stable.turn_count,
+                    cluster_spec=em.stable_cluster,
+                )
+                em_payload = em.to_dict()
+                em_payload["arduino_dispatch"] = arduino_dispatch
+                self._write_sse("emotion", em_payload)
 
                 runtime.record_turn(text, reply_text)
                 self._write_sse(

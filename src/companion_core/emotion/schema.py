@@ -26,6 +26,7 @@ class ClusterSpec:
     arousal: float = 0.3
     color: str = "#64748b"
     emoji: str = "😌"
+    arduino_cmd: str = ""
 
     def __post_init__(self) -> None:
         self.id = self.id.strip().lower()
@@ -35,6 +36,7 @@ class ClusterSpec:
         self.description = self.description.strip()
         self.valence = _clamp(self.valence, -1.0, 1.0)
         self.arousal = _clamp(self.arousal, 0.0, 1.0)
+        self.arduino_cmd = str(self.arduino_cmd or "").strip()
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -124,6 +126,7 @@ class ClusterTaxonomy:
                 arousal=float(item.get("arousal", 0.3)),
                 color=str(item.get("color", "#64748b")),
                 emoji=str(item.get("emoji", "😌")),
+                arduino_cmd=str(item.get("arduino_cmd", "")),
             )
             for item in raw_clusters
         ]

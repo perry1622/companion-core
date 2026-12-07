@@ -574,6 +574,158 @@
     .skin-name { font-size: 12.5px; font-weight: 600; }
     .skin-sub { font-size: 10.5px; color: var(--ink-muted); }
 
+    /* Arduino UNO R3 Frosted Hardware Linkage Card */
+    .hw-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+      display: none;
+      flex-shrink: 0;
+    }
+    .hw-dot.on { display: inline-block; }
+
+    .arduino-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(154, 125, 139, 0.12);
+      color: var(--ink-muted);
+    }
+    .arduino-badge.connected {
+      background: rgba(34, 197, 94, 0.14);
+      color: #15803d;
+    }
+    .arduino-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .arduino-badge.connected .dot {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    }
+
+    .arduino-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+    .glass-btn.danger-soft {
+      background: rgba(254, 226, 226, 0.78);
+      border-color: rgba(239, 68, 68, 0.28);
+      color: #b91c1c;
+    }
+    .glass-btn.danger-soft:hover:not(:disabled) {
+      background: rgba(254, 202, 202, 0.92);
+    }
+    .glass-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .arduino-port-row {
+      display: none;
+      gap: 6px;
+      align-items: center;
+    }
+    .arduino-port-row.show { display: flex; }
+    .arduino-port-row input {
+      flex: 1;
+      border: 1px solid rgba(244, 127, 166, 0.25);
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .arduino-opts {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      flex-wrap: wrap;
+    }
+    .arduino-opts label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .arduino-opts input[type="checkbox"] { accent-color: var(--rose-500); }
+    .arduino-select {
+      border: 1px solid rgba(244, 127, 166, 0.24);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-family: var(--sans);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .arduino-modes {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+    .mode-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 5px 2px;
+      border-radius: 11px;
+      background: rgba(255, 246, 250, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      font-size: 10px;
+      color: var(--ink-muted);
+      transition: all 0.2s ease;
+    }
+    .mode-chip strong {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+    }
+    .mode-chip.active {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(255, 228, 239, 0.86));
+      border-color: var(--rose-400);
+      color: var(--rose-600);
+      box-shadow: 0 4px 12px rgba(232, 98, 144, 0.14);
+    }
+    .mode-chip.active strong { color: var(--rose-600); }
+
+    .arduino-log {
+      display: none;
+      max-height: 88px;
+      overflow-y: auto;
+      background: rgba(255, 244, 248, 0.76);
+      border: 1px solid rgba(244, 127, 166, 0.2);
+      border-radius: 12px;
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+    .arduino-log.show { display: block; }
+    .arduino-log .log-tx { color: var(--rose-600); font-weight: 600; }
+    .arduino-log .log-rx { color: #0f766e; }
+    .arduino-log .log-sys { color: var(--ink-muted); }
+
     .va-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .va-svg {
       width: 114px; height: 114px; border-radius: 14px;
@@ -640,13 +792,14 @@
           <img id="whaleSprite" class="whale-sprite" src="assets/whale/classic/calm/frame_01.png" alt="像素大肥鱼" />
         </button>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.4.0</span></h1>
+          <h1>Momo <span class="version-badge">v0.5.0</span></h1>
           <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <button id="btnMoodPill" class="glass-btn" title="切换大肥鱼形象、查看实时情绪与参数">
+        <button id="btnMoodPill" class="glass-btn" title="切换大肥鱼形象、连接 Arduino 与查看实时情绪">
+          <span id="hwDot" class="hw-dot" title="Arduino UNO R3 已联动"></span>
           <span id="hdrMoodEmoji">😌</span>
           <span id="hdrMoodLabel">平静温和</span>
         </button>
@@ -723,11 +876,11 @@
     </div>
   </div>
 
-  <!-- Slide-Over Frosted Mood & Whale Skin Drawer -->
+  <!-- Slide-Over Frosted Mood, Whale Skin & Arduino Linkage Drawer -->
   <div id="drawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
     <aside class="drawer">
       <div class="modal-head">
-        <h2 id="drawerTitle">大肥鱼形象与情绪状态</h2>
+        <h2 id="drawerTitle">大肥鱼形象与硬件联动</h2>
         <button id="btnCloseDrawer" class="glass-btn icon-only" aria-label="关闭">✕</button>
       </div>
 
@@ -748,6 +901,35 @@
             <span class="skin-sub">Q版软萌圆滚款</span>
           </button>
         </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="sec-title">
+          <span>Arduino UNO R3 气动联动</span>
+          <span id="arduinoBadge" class="arduino-badge"><span class="dot"></span><span id="arduinoBadgeText">未连接</span></span>
+        </div>
+        <div class="arduino-actions">
+          <button id="btnArduinoConnect" class="glass-btn primary" type="button" style="justify-content:center;">连接 UNO R3 (9600)</button>
+          <button id="btnArduinoStop" class="glass-btn danger-soft" type="button" disabled title="立即发送指令 0：停泵并打开所有气阀放气">急停放气 (0)</button>
+        </div>
+        <div id="arduinoPortRow" class="arduino-port-row">
+          <input id="inpArduinoPort" type="text" placeholder="串口号，如 COM3 或 /dev/ttyACM0" />
+        </div>
+        <div class="arduino-opts">
+          <label><input id="chkArduinoAuto" type="checkbox" checked /> AI 回复自动联动</label>
+          <select id="selArduinoTrigger" class="arduino-select" aria-label="触发策略">
+            <option value="on_switch">情绪切换时触发</option>
+            <option value="every_turn">每次回复都触发</option>
+          </select>
+        </div>
+        <div id="arduinoModes" class="arduino-modes" aria-label="Arduino 5 类情绪指令映射">
+          <div class="mode-chip" data-cluster="joy"><strong>1</strong><span>喜悦</span></div>
+          <div class="mode-chip" data-cluster="warmth"><strong>2</strong><span>温暖</span></div>
+          <div class="mode-chip active" data-cluster="calm"><strong>3</strong><span>平静</span></div>
+          <div class="mode-chip" data-cluster="sadness"><strong>4</strong><span>低落</span></div>
+          <div class="mode-chip" data-cluster="anger"><strong>5</strong><span>生气</span></div>
+        </div>
+        <div id="arduinoLog" class="arduino-log" aria-live="polite"></div>
       </div>
 
       <div class="drawer-section">
@@ -839,17 +1021,14 @@
     ];
 
     const DEFAULT_TAXONOMY = {
-      version: "2.0",
+      version: "3.0",
       default_cluster_id: "calm",
       clusters: [
-        { id: "calm", label: "平静温和", description: "AI回复语气平和自然、礼貌回应、日常陈述或无明显情绪起伏", examples: ["嗯嗯，我在听呢", "好呀，没问题", "那我们慢慢聊吧"], aliases: ["neutral", "peaceful", "平静", "平稳", "温和", "中性"], keywords: ["我在听", "没问题", "慢慢聊", "好的呀", "挺平和", "随时可以"], valence: 0.1, arousal: 0.25, color: "#64748b", emoji: "😌" },
-        { id: "happy", label: "开心雀跃", description: "AI回复欢快兴奋、替对方高兴、俏皮幽默或充满喜悦", examples: ["太好啦！！真替你开心呀", "哈哈笑死我了", "好耶，超棒的！"], aliases: ["joy", "excited", "delighted", "开心", "愉悦", "高兴", "兴奋"], keywords: ["太好啦", "替你开心", "哈哈", "好耶", "超棒", "发光", "奖励", "真棒", "开心"], valence: 0.88, arousal: 0.78, color: "#f59e0b", emoji: "😄" },
-        { id: "affectionate", label: "温柔亲昵", description: "AI回复温柔宠溺、撒娇贴贴、表达喜爱或深情陪伴", examples: ["抱抱你，我一直都在呀", "听到你这么说心里暖暖的", "贴贴～随时陪着你"], aliases: ["affection", "warm", "love", "亲昵", "温柔", "依恋", "贴贴", "温暖"], keywords: ["抱抱", "贴贴", "暖暖的", "陪着你", "一直都在", "喜欢你", "乖啦", "温柔"], valence: 0.82, arousal: 0.45, color: "#ec4899", emoji: "🥰" },
-        { id: "caring", label: "担心关切", description: "AI回复心疼担忧、急切关心对方状态、轻声安抚减压", examples: ["怎么会这样，你现在还好吗？", "听着好心疼，先深呼吸别勉强自己", "累坏了吧，快歇一会儿"], aliases: ["anxious", "worried", "concerned", "担心", "关切", "心疼", "担忧", "安抚"], keywords: ["心疼", "还好吗", "深呼吸", "别勉强", "担心", "辛苦啦", "歇一会儿", "别硬扛", "绷得很紧"], valence: -0.3, arousal: 0.65, color: "#8b5cf6", emoji: "🥺" },
-        { id: "shy", label: "害羞脸红", description: "AI回复被夸奖后害羞不好意思、腼腆闪躲或小傲娇", examples: ["哎呀突然这么夸我，怪不好意思的…", "哪、哪有你说的那么好啦", "被你夸得都要脸红了"], aliases: ["bashful", "embarrassed", "blushing", "害羞", "脸红", "不好意思", "腼腆"], keywords: ["不好意思", "脸红", "哪有", "突然这么夸", "害羞", "怪害羞", "捂脸"], valence: 0.65, arousal: 0.6, color: "#f472b6", emoji: "😳" },
-        { id: "pouting", label: "傲娇生气", description: "AI回复气鼓鼓、替对方打抱不平、轻微赌气或强烈吐槽", examples: ["这也太过分了吧！气死我了", "哼，我才不笨呢！", "真的离谱，我站你这边出气！"], aliases: ["angry", "annoyed", "mad", "生气", "傲娇", "气鼓鼓", "烦躁", "不爽"], keywords: ["过分", "气死", "哼", "气鼓鼓", "离谱", "火大", "才不", "出气", "不讲理"], valence: -0.65, arousal: 0.82, color: "#ef4444", emoji: "😤" },
-        { id: "sad", label: "委屈低落", description: "AI回复难过失落、委屈叹气、惋惜或流露伤感", examples: ["听起来好让人难过呀…", "唔，那我也跟着有点委屈了", "好遗憾呀，心里空落落的"], aliases: ["down", "depressed", "upset", "委屈", "低落", "难过", "失落", "遗憾"], keywords: ["难过", "委屈", "失落", "遗憾", "空落落", "叹气", "伤心", "呜呜"], valence: -0.72, arousal: 0.28, color: "#3b82f6", emoji: "😔" },
-        { id: "curious", label: "好奇惊讶", description: "AI回复惊讶感叹、好奇追问、认真思考或兴致勃勃探索", examples: ["诶？真的假的，后来怎么样了！", "哇居然还有这种事？", "让我想想，会不会是因为…"], aliases: ["confused", "surprised", "thinking", "好奇", "惊讶", "思考", "疑惑"], keywords: ["诶？", "真的假的", "居然", "后来怎么样", "让我想想", "为什么", "好奇", "哇居然"], valence: 0.25, arousal: 0.62, color: "#06b6d4", emoji: "🤔" }
+        { id: "joy", label: "开心喜悦", arduino_cmd: "1", description: "AI回复欢快兴奋、替对方高兴、俏皮幽默、雀跃欢呼或充满喜悦", examples: ["太好啦！！真替你开心呀", "哈哈笑死我了，超棒的！", "好耶，快好好奖励一下自己！"], aliases: ["happy", "excited", "delighted", "开心", "喜悦", "愉悦", "高兴", "兴奋", "雀跃"], keywords: ["太好啦", "替你开心", "哈哈", "好耶", "超棒", "发光", "奖励", "真棒", "开心", "雀跃", "喜悦"], valence: 0.88, arousal: 0.78, color: "#f59e0b", emoji: "😄" },
+        { id: "warmth", label: "温暖亲昵", arduino_cmd: "2", description: "AI回复温柔宠溺、撒娇贴贴、温暖抱抱、被夸奖后害羞脸红、表达喜爱或深情陪伴", examples: ["抱抱你，我一直都在呀", "听到你这么说心里暖暖的", "哎呀突然这么夸我，怪不好意思的～"], aliases: ["warm", "affectionate", "affection", "love", "shy", "温暖", "温柔", "亲昵", "依恋", "贴贴", "害羞", "脸红"], keywords: ["抱抱", "贴贴", "暖暖的", "陪着你", "一直都在", "喜欢你", "乖啦", "温柔", "不好意思", "脸红", "害羞", "温暖"], valence: 0.82, arousal: 0.48, color: "#ec4899", emoji: "🥰" },
+        { id: "calm", label: "平静温和", arduino_cmd: "3", description: "AI回复语气平和自然、礼貌回应、认真思考好奇追问、日常陈述或无明显情绪起伏", examples: ["嗯嗯，我在听呢", "好呀，没问题", "让我想想，那我们慢慢聊吧"], aliases: ["neutral", "peaceful", "curious", "平静", "平稳", "温和", "中性", "好奇", "思考"], keywords: ["我在听", "没问题", "慢慢聊", "好的呀", "挺平和", "随时可以", "让我想想"], valence: 0.1, arousal: 0.25, color: "#64748b", emoji: "😌" },
+        { id: "sadness", label: "委屈低落", arduino_cmd: "4", description: "AI回复难过失落、委屈叹气、心疼担忧、惋惜共情或低落轻声安抚", examples: ["听起来好让人难过呀…", "听着好心疼，累坏了吧先歇一会儿", "唔，好遗憾呀，心里空落落的"], aliases: ["sad", "down", "depressed", "upset", "caring", "worried", "悲伤", "难过", "委屈", "低落", "失落", "遗憾", "心疼", "担心"], keywords: ["难过", "委屈", "失落", "遗憾", "空落落", "叹气", "伤心", "呜呜", "心疼", "担心", "别勉强", "辛苦啦", "歇一会儿"], valence: -0.72, arousal: 0.28, color: "#3b82f6", emoji: "😔" },
+        { id: "anger", label: "生气恼火", arduino_cmd: "5", description: "AI回复气鼓鼓、替对方打抱不平、傲娇赌气、强烈吐槽或明显愤怒不爽", examples: ["这也太过分了吧！气死我了", "哼，我才没有敷衍你呢！", "真的太离谱了，我站你这边出气！"], aliases: ["angry", "pouting", "annoyed", "mad", "愤怒", "生气", "恼火", "傲娇", "气鼓鼓", "烦躁", "不爽"], keywords: ["过分", "气死", "哼", "气鼓鼓", "离谱", "火大", "才不", "出气", "不讲理", "生气", "愤怒"], valence: -0.68, arousal: 0.84, color: "#ef4444", emoji: "😤" }
       ]
     };
 
@@ -1024,9 +1203,6 @@
         if (bestScore > 0) {
           const boost = ["太", "超", "真", "好", "死了", "！", "!"].some(t => replyText.includes(t)) ? 0.08 : 0;
           conf = Math.min(0.96, 0.58 + bestScore * 0.09 + boost);
-        } else if (replyText.includes("？") || replyText.includes("?")) {
-          const [cid] = this.resolveId("curious");
-          if (cid) { best = this.getById(cid); conf = 0.56; }
         }
         const v = +(def.valence * (1 - conf) + best.valence * conf).toFixed(3);
         const a = +(def.arousal * (1 - conf) + best.arousal * conf).toFixed(3);
@@ -1247,26 +1423,17 @@
       localReply(userText) {
         const t = userText.trim().toLowerCase();
         const pick = (arr) => arr[this.turnCount % arr.length];
-        if (["可爱", "好看", "聪明", "厉害", "夸你", "真棒", "漂亮"].some(k => t.includes(k))) {
-          return pick(["哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了啦！", "哪、哪有你说的那么好啦，你再夸我我就要害羞捂脸了～"]);
-        }
-        if (["笨", "烦人", "滚", "讨厌你", "气死", "离谱", "过分", "敷衍"].some(k => t.includes(k))) {
-          return pick(["哼，这也太过分了吧！气鼓鼓，我才没有敷衍你呢！", "哼，怎么能这样说呢，真的太离谱了，气死我了！"]);
+        if (["笨", "烦人", "滚", "讨厌你", "气死", "离谱", "过分", "受够", "敷衍"].some(k => t.includes(k))) {
+          return pick(["哼，这也太过分了吧！气鼓鼓，我才没有敷衍你呢，真的气死我了！", "哼，怎么能这样说呢，真的太离谱了，我站你这边一起吐槽出气！"]);
         }
         if (["通过", "开心", "太棒", "好消息", "赢了", "顺利", "哈哈", "拿到"].some(k => t.includes(k))) {
           return pick(["太好啦！！真替你开心呀，好耶超棒的，快好好奖励一下自己～", "哈哈太棒啦！听完我都跟着雀跃起来了，快多给我讲讲细节！"]);
         }
-        if (["想你", "喜欢你", "有你真好", "抱抱", "贴贴", "谢谢你", "陪我"].some(k => t.includes(k))) {
-          return pick(["听到你这么说心里暖暖的，抱抱你，我一直都在这里陪着你呀～", "贴贴～有你在我也很开心呢，乖啦随时想聊我都陪着你。"]);
+        if (["可爱", "好看", "聪明", "厉害", "夸你", "真棒", "漂亮", "想你", "喜欢你", "有你真好", "抱抱", "贴贴", "谢谢你", "陪我"].some(k => t.includes(k))) {
+          return pick(["听到你这么说心里暖暖的，抱抱你，突然这么夸我还有点害羞呢，我一直都在陪着你呀～", "贴贴～被你夸得都要脸红了啦，有你在身边感觉特别温暖，随时想聊我都陪着你。"]);
         }
-        if (["紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "晕"].some(k => t.includes(k))) {
-          return pick(["听着好心疼呀，你现在还好吗？先深呼吸别勉强自己，累了就歇一会儿吧。", "怎么这么让人担心呀，别一个人硬扛着，慢一点没关系的，我在呢。"]);
-        }
-        if (["难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心"].some(k => t.includes(k))) {
-          return pick(["听起来好让人难过呀…唔，我也跟着心里空落落的，好遗憾呀，抱抱你。", "好让人委屈呀，叹气…不想强打精神也没关系，难过的时候我安静陪着你。"]);
-        }
-        if (t.includes("?") || t.includes("？") || ["为什么", "居然", "猜猜", "怎么回事"].some(k => t.includes(k))) {
-          return pick(["诶？真的假的，后来怎么样了！哇居然还有这种事，快展开说说！", "让我想想哦，这件事还挺让人好奇的，为什么会这样呢？"]);
+        if (["难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心", "紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "崩溃", "晕"].some(k => t.includes(k))) {
+          return pick(["听着好心疼好难过呀…累坏了吧，别勉强自己，先歇一会儿我安静陪着你。", "唔，好让人委屈遗憾呀，叹气…别一个人硬扛着，难过的时候有我在呢。"]);
         }
         return pick(["嗯嗯，我在听呢，那我们慢慢聊吧，今天还有什么有意思的事呀？", "好呀没问题，挺平和的节奏呢，随时想到什么都可以跟我说。"]);
       }
@@ -1348,7 +1515,7 @@
         const labels = [];
         for (let i = 0; i < 3; i++) {
           probe.reset();
-          const r = await probe.classifyReply("哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了！", [], { bypassFastPath: true });
+          const r = await probe.classifyReply("听到你这么说心里暖暖的，抱抱你，我一直都在陪着你呀～", [], { bypassFastPath: true });
           lats.push(r.timing.total_ms);
           labels.push(r.raw.cluster_id);
         }
@@ -1369,7 +1536,7 @@
       }
     }
 
-    // Pure Model-Driven 6-Frame Whale Companion Player (supports 'classic' default P2 & 'chibi' skins)
+    // Pure Model-Driven 6-Frame Whale Companion Player (aligned 1-to-1 with Arduino 5 emotions)
     const WhaleCompanion = (() => {
       const STATES = {
         calm:  { duration: 1200, loops: 0 },
@@ -1379,18 +1546,18 @@
         angry: { duration: 640,  loops: 3 }
       };
       const CLUSTER_TO_WHALE = {
-        calm: "calm", curious: "calm",
-        happy: "joy", joy: "joy",
-        affectionate: "warm", affection: "warm", shy: "warm", warm: "warm",
-        sad: "sad", caring: "sad", down: "sad",
-        pouting: "angry", angry: "angry"
+        joy: "joy", happy: "joy",
+        warmth: "warm", warm: "warm", affectionate: "warm", affection: "warm", shy: "warm",
+        calm: "calm", neutral: "calm", curious: "calm",
+        sadness: "sad", sad: "sad", caring: "sad", down: "sad",
+        anger: "angry", angry: "angry", pouting: "angry"
       };
       const LABEL_MAP = {
-        "平静": "calm", "平静温和": "calm", "好奇": "calm", "好奇惊讶": "calm",
-        "喜悦": "joy", "开心": "joy", "开心雀跃": "joy", "愉悦": "joy",
-        "温暖": "warm", "拥抱": "warm", "温柔亲昵": "warm", "害羞脸红": "warm", "害羞": "warm",
-        "悲伤": "sad", "低落": "sad", "委屈低落": "sad", "担心关切": "sad", "心疼": "sad",
-        "愤怒": "angry", "生气": "angry", "傲娇生气": "angry"
+        "开心喜悦": "joy", "喜悦": "joy", "开心": "joy", "开心雀跃": "joy", "愉悦": "joy",
+        "温暖亲昵": "warm", "温暖": "warm", "拥抱": "warm", "温柔亲昵": "warm", "害羞脸红": "warm", "害羞": "warm",
+        "平静温和": "calm", "平静": "calm", "好奇": "calm", "好奇惊讶": "calm",
+        "委屈低落": "sad", "悲伤": "sad", "低落": "sad", "担心关切": "sad", "心疼": "sad",
+        "生气恼火": "angry", "愤怒": "angry", "生气": "angry", "傲娇生气": "angry"
       };
 
       const img = document.getElementById("whaleSprite");
@@ -1507,6 +1674,330 @@
     })();
     window.WhaleCompanion = WhaleCompanion;
 
+    // Arduino UNO R3 Pneumatic Linkage (Web Serial API 9600 baud + Python Backend Serial fallback)
+    const ArduinoLink = (() => {
+      const BAUD = 9600;
+      const CMD_MAP = {
+        joy: "1", happy: "1",
+        warmth: "2", warm: "2", affectionate: "2", shy: "2",
+        calm: "3", neutral: "3", curious: "3",
+        sadness: "4", sad: "4", caring: "4",
+        anger: "5", angry: "5", pouting: "5"
+      };
+      const MODE_NAME = { "0": "STOP+VENT", "1": "JOY", "2": "WARMTH", "3": "CALM", "4": "SADNESS", "5": "ANGER" };
+
+      const btnConnect = document.getElementById("btnArduinoConnect");
+      const btnStop = document.getElementById("btnArduinoStop");
+      const badge = document.getElementById("arduinoBadge");
+      const badgeText = document.getElementById("arduinoBadgeText");
+      const hwDot = document.getElementById("hwDot");
+      const portRow = document.getElementById("arduinoPortRow");
+      const inpPort = document.getElementById("inpArduinoPort");
+      const chkAuto = document.getElementById("chkArduinoAuto");
+      const selTrigger = document.getElementById("selArduinoTrigger");
+      const logEl = document.getElementById("arduinoLog");
+      const modeChips = Array.from(document.querySelectorAll("#arduinoModes .mode-chip"));
+
+      let transport = "none"; // "webserial" | "backend" | "none"
+      let port = null;
+      let writer = null;
+      let reader = null;
+      let reading = false;
+      let ready = false;
+      let backendConnected = false;
+      let backendPortLabel = "";
+      let logs = [];
+
+      const supportsWebSerial = () => ("serial" in navigator);
+
+      function resolveCmd(clusterId, clusterSpec) {
+        const explicit = String(clusterSpec?.arduino_cmd || "").trim();
+        if (explicit && MODE_NAME[explicit]) return explicit;
+        return CMD_MAP[String(clusterId || "").toLowerCase()] || null;
+      }
+
+      function addLog(dir, text) {
+        const clean = String(text || "").trim();
+        if (!clean) return;
+        logs.push({ dir, text: clean });
+        if (logs.length > 24) logs = logs.slice(-24);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (!logs.length) {
+          logEl.classList.remove("show");
+          logEl.innerHTML = "";
+          return;
+        }
+        logEl.classList.add("show");
+        logEl.innerHTML = logs.map(item => {
+          const prefix = item.dir === "tx" ? "TX → " : (item.dir === "rx" ? "UNO ← " : "• ");
+          const cls = item.dir === "tx" ? "log-tx" : (item.dir === "rx" ? "log-rx" : "log-sys");
+          return `<div class="${cls}">${escapeHtml(prefix + item.text)}</div>`;
+        }).join("");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function updateUI() {
+        const isConnected = (transport === "webserial" && !!port) || (transport === "backend" && backendConnected);
+        badge.classList.toggle("connected", isConnected);
+        hwDot.classList.toggle("on", isConnected);
+        btnStop.disabled = !isConnected;
+
+        if (isConnected) {
+          const label = transport === "webserial"
+            ? (ready ? "UNO R3 · 9600" : "UNO 复位中...")
+            : `${backendPortLabel || "后端串口"} · 9600`;
+          badgeText.textContent = label;
+          btnConnect.textContent = "断开 UNO R3";
+          btnConnect.classList.remove("primary");
+        } else {
+          badgeText.textContent = supportsWebSerial() ? "未连接" : (useBackend ? "后端串口未连" : "需 Chrome/Edge");
+          btnConnect.textContent = "连接 UNO R3 (9600)";
+          btnConnect.classList.add("primary");
+        }
+
+        // Show manual port input only when browser lacks Web Serial and local Python backend is active
+        portRow.classList.toggle("show", !supportsWebSerial() && useBackend && !isConnected);
+      }
+
+      function highlightMode(clusterId) {
+        const cmd = resolveCmd(clusterId);
+        const canonical = { "1": "joy", "2": "warmth", "3": "calm", "4": "sadness", "5": "anger" }[cmd] || "calm";
+        modeChips.forEach(ch => ch.classList.toggle("active", ch.dataset.cluster === canonical));
+      }
+
+      async function startWebSerialReadLoop() {
+        reading = true;
+        const decoder = new TextDecoder();
+        let buf = "";
+        try {
+          reader = port.readable.getReader();
+          while (reading) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let nl;
+            while ((nl = buf.indexOf("\n")) !== -1) {
+              const line = buf.slice(0, nl).trim();
+              buf = buf.slice(nl + 1);
+              if (line) addLog("rx", line);
+            }
+          }
+        } catch (err) {
+          if (reading) addLog("sys", `串口断开: ${err.message}`);
+        } finally {
+          try { reader?.releaseLock(); } catch {}
+          reader = null;
+        }
+      }
+
+      async function connect() {
+        if (supportsWebSerial()) {
+          try {
+            const selected = await navigator.serial.requestPort();
+            await selected.open({ baudRate: BAUD });
+            port = selected;
+            transport = "webserial";
+            ready = false;
+            writer = port.writable.getWriter();
+            addLog("sys", "已通过 Web Serial 打开 UNO R3 (9600 baud)，等待板卡复位...");
+            updateUI();
+            startWebSerialReadLoop();
+            // UNO R3 resets ~1.8s after DTR open
+            await new Promise(r => setTimeout(r, 1800));
+            if (port === selected) {
+              ready = true;
+              addLog("sys", "UNO R3 已就绪，将随 AI 回复情绪自动执行");
+              updateUI();
+              toast("Arduino UNO R3 已连接（9600 baud）");
+            }
+          } catch (err) {
+            if (err && err.name === "NotFoundError") return;
+            toast("连接 UNO R3 失败: " + (err?.message || err));
+            await disconnect();
+          }
+          return;
+        }
+
+        if (useBackend) {
+          const dev = inpPort.value.trim();
+          if (!dev) {
+            toast("请先填写 Arduino 串口号（如 COM3 或 /dev/ttyACM0）");
+            inpPort.focus();
+            return;
+          }
+          try {
+            const st = await apiJson("/api/arduino/connect", {
+              method: "POST",
+              body: JSON.stringify({ port: dev, baudrate: BAUD })
+            });
+            syncFromBackendStatus(st);
+            toast(`后端已连接 ${dev}`);
+          } catch (err) {
+            toast("后端连接失败: " + err.message);
+          }
+          return;
+        }
+
+        toast("当前浏览器不支持 Web Serial，请在桌面 Chrome / Edge 打开，或使用本地 Python 服务端连接串口");
+      }
+
+      async function disconnect() {
+        if (transport === "webserial") {
+          reading = false;
+          ready = false;
+          try { await reader?.cancel(); } catch {}
+          try { writer?.releaseLock(); } catch {}
+          try { await port?.close(); } catch {}
+          port = null;
+          writer = null;
+          reader = null;
+          transport = "none";
+          addLog("sys", "已断开 UNO R3 连接");
+          updateUI();
+          return;
+        }
+        if (transport === "backend" && useBackend) {
+          try {
+            const st = await apiJson("/api/arduino/disconnect", { method: "POST" });
+            syncFromBackendStatus(st);
+          } catch {}
+        }
+      }
+
+      async function sendCommand(cmd, emotionId = null) {
+        const clean = String(cmd || "").trim();
+        if (!MODE_NAME[clean]) return { sent: false, cmd: clean, reason: "invalid_cmd" };
+
+        if (transport === "webserial" && writer && port) {
+          try {
+            const data = new TextEncoder().encode(`${clean}\n`);
+            await writer.write(data);
+            addLog("tx", `CMD ${clean} (${MODE_NAME[clean]})`);
+            return { sent: true, cmd: clean, mode: MODE_NAME[clean], emotion_id: emotionId, reason: "ok" };
+          } catch (err) {
+            addLog("sys", `发送失败: ${err.message}`);
+            return { sent: false, cmd: clean, reason: "write_error", error: err.message };
+          }
+        }
+
+        if (transport === "backend" && backendConnected && useBackend) {
+          try {
+            const res = await apiJson("/api/arduino/send", {
+              method: "POST",
+              body: JSON.stringify({ cmd: clean, emotion_id: emotionId })
+            });
+            if (res.status) syncFromBackendStatus(res.status);
+            return res;
+          } catch (err) {
+            return { sent: false, cmd: clean, reason: "backend_error", error: err.message };
+          }
+        }
+
+        return { sent: false, cmd: clean, reason: "not_connected" };
+      }
+
+      async function sendStop() {
+        if (transport === "webserial" && writer) {
+          const r = await sendCommand("0", "stop");
+          if (r.sent) toast("已发送急停放气指令 (0)");
+          return r;
+        }
+        if (transport === "backend" && backendConnected && useBackend) {
+          try {
+            const res = await apiJson("/api/arduino/stop", { method: "POST" });
+            if (res.status) syncFromBackendStatus(res.status);
+            toast("已发送急停放气指令 (0)");
+            return res;
+          } catch (err) {
+            toast("急停发送失败: " + err.message);
+          }
+        }
+        return { sent: false, cmd: "0", reason: "not_connected" };
+      }
+
+      async function dispatchEmotion(em) {
+        if (!em || !em.stable) return null;
+        highlightMode(em.stable.cluster_id);
+
+        // If backend already dispatched via Python pyserial, just sync its status/logs
+        if (em.arduino_dispatch && em.arduino_dispatch.sent) {
+          if (useBackend) {
+            try {
+              const st = await apiJson("/api/arduino/status");
+              syncFromBackendStatus(st);
+            } catch {}
+          }
+          return em.arduino_dispatch;
+        }
+
+        // Otherwise dispatch via browser Web Serial if connected
+        if (transport !== "webserial" || !writer || !ready) return em.arduino_dispatch || null;
+        if (!chkAuto.checked) return { sent: false, cmd: resolveCmd(em.stable.cluster_id, em.stable_cluster), reason: "auto_sync_disabled" };
+
+        const cmd = resolveCmd(em.stable.cluster_id, em.stable_cluster);
+        if (!cmd) return null;
+        const mode = selTrigger.value;
+        const shouldFire = (mode === "every_turn") || !!em.stable.switched || (em.stable.turn_count === 1 && cmd !== "3");
+        if (!shouldFire) return { sent: false, cmd, mode: MODE_NAME[cmd], reason: "unchanged_mood" };
+
+        return await sendCommand(cmd, em.stable.cluster_id);
+      }
+
+      function syncFromBackendStatus(st) {
+        if (!st) return;
+        backendConnected = !!st.connected;
+        backendPortLabel = st.port || "";
+        if (transport !== "webserial") {
+          transport = backendConnected ? "backend" : "none";
+          chkAuto.checked = st.auto_sync !== false;
+          if (st.trigger_mode) selTrigger.value = st.trigger_mode;
+          if (Array.isArray(st.recent_logs) && st.recent_logs.length) {
+            logs = st.recent_logs.map(l => ({ dir: l.dir, text: l.text }));
+            renderLogs();
+          }
+        }
+        updateUI();
+      }
+
+      async function syncBackendConfig() {
+        if (!useBackend) return;
+        try {
+          await apiJson("/api/arduino/config", {
+            method: "PUT",
+            body: JSON.stringify({ auto_sync: chkAuto.checked, trigger_mode: selTrigger.value })
+          });
+        } catch {}
+      }
+
+      btnConnect.addEventListener("click", async () => {
+        const isConnected = (transport === "webserial" && !!port) || (transport === "backend" && backendConnected);
+        if (isConnected) await disconnect();
+        else await connect();
+      });
+      btnStop.addEventListener("click", () => sendStop());
+      chkAuto.addEventListener("change", syncBackendConfig);
+      selTrigger.addEventListener("change", syncBackendConfig);
+
+      updateUI();
+
+      return {
+        connect,
+        disconnect,
+        sendCommand,
+        sendStop,
+        dispatchEmotion,
+        highlightMode,
+        resolveCmd,
+        syncFromBackendStatus,
+        refreshUI: updateUI,
+        isConnected: () => (transport === "webserial" && !!port) || (transport === "backend" && backendConnected)
+      };
+    })();
+    window.ArduinoLink = ArduinoLink;
+
     const browserEngine = new BrowserCompanionEngine();
     let useBackend = false;
     let appState = null;
@@ -1560,6 +2051,8 @@
       document.getElementById("valStrong").textContent = sc.strong_override_confidence.toFixed(2);
 
       document.getElementById("clustersEditor").value = JSON.stringify(state.taxonomy, null, 2);
+      if (state.arduino) ArduinoLink.syncFromBackendStatus(state.arduino);
+      else ArduinoLink.refreshUI();
       renderMood(state.mood_state, null);
     }
 
@@ -1574,17 +2067,19 @@
       document.getElementById("drwLabel").textContent = active.label;
       document.getElementById("drwLabel").style.color = active.color;
 
+      const cmdCode = ArduinoLink.resolveCmd(active.id, active) || "-";
       const pendingTxt = mood.pending_cluster_id
         ? `${byId[mood.pending_cluster_id]?.label || mood.pending_cluster_id} (${mood.pending_streak}轮)`
         : "稳定";
       document.getElementById("drwMeta").innerHTML =
-        `聚类 ID: <code>${escapeHtml(active.id)}</code><br/>待切换趋势: ${escapeHtml(pendingTxt)}`;
+        `聚类 ID: <code>${escapeHtml(active.id)}</code> · UNO 指令: <code>${escapeHtml(cmdCode)}</code><br/>待切换趋势: ${escapeHtml(pendingTxt)}`;
       document.getElementById("vaCoords").textContent =
         `V:${mood.ema_valence >= 0 ? "+" : ""}${mood.ema_valence.toFixed(2)} A:${mood.ema_arousal.toFixed(2)}`;
       document.documentElement.style.setProperty("--mood-tint", hexToSoftRgba(active.color, 0.30));
 
-      // Automatically drive the pixel whale animation from the model's classified mood
+      // Automatically drive the pixel whale animation & highlight active Arduino mode (1~5)
       WhaleCompanion.setEmotionFromCluster(active.id, active.label);
+      ArduinoLink.highlightMode(active.id);
 
       const sx = Math.max(-88, Math.min(88, mood.ema_valence * 88));
       const sy = Math.max(-88, Math.min(88, (0.5 - mood.ema_arousal) * 176));
@@ -1625,7 +2120,7 @@
       const row = document.createElement("div");
       row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！每次我回复你时，左上角的小大肥鱼都会根据我这句话的情绪聚类，实时播放对应的流畅动作。点击小大肥鱼或右上角情绪胶囊可以随时切换形象哦。</div>
+        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！每次我回复你时，左上角的小大肥鱼和 Arduino UNO R3 气动装置都会按 5 类标准情绪（喜悦/温暖/平静/低落/生气）实时同步动作。点击小大肥鱼或右上角情绪胶囊可以切换形象或连接 Arduino 哦。</div>
         <div class="starter-wrap" id="starterWrap">
           ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
         </div>
@@ -1654,7 +2149,7 @@
       row.innerHTML = `
         <div class="bubble"><span class="typing-caret"></span></div>
         <div class="emotion-tag-wrap" style="display:none">
-          <div class="emotion-pill" title="点击展开瞬时 Raw 与惯性 Stable 判定详情">
+          <div class="emotion-pill" title="点击展开瞬时 Raw、惯性 Stable 与 Arduino 联动详情">
             <span class="ms">判定情绪中...</span>
           </div>
           <div class="emotion-detail"></div>
@@ -1670,21 +2165,24 @@
       return { bubble, tagWrap, pill, detail };
     }
 
-    function fillEmotionPill(refs, em) {
+    function fillEmotionPill(refs, em, hwDispatch = null) {
       refs.tagWrap.style.display = "flex";
       const reason = REASON_ZH[em.stable.switch_reason] || em.stable.switch_reason;
       const flags = [];
       if (em.timing.fast_path) flags.push("fast-path");
       if (em.timing.cache_hit) flags.push("cache");
       if (em.usage.cached_tokens > 0) flags.push(`KV:${em.usage.cached_tokens}`);
+      const disp = hwDispatch || em.arduino_dispatch;
+      const cmdCode = disp?.cmd || ArduinoLink.resolveCmd(em.stable.cluster_id, em.stable_cluster) || "-";
+      const hwTag = disp?.sent ? ` · UNO已发 #${cmdCode}` : "";
       refs.pill.innerHTML = `
         <span>${em.stable_cluster.emoji}</span>
         <strong style="color:${em.stable_cluster.color}">${escapeHtml(em.stable_cluster.label)}</strong>
         <span class="state-flag ${em.stable.switched ? "" : "hold"}">${escapeHtml(reason)}</span>
-        <span class="ms">${em.timing.total_ms.toFixed(0)}ms</span>
+        <span class="ms">${em.timing.total_ms.toFixed(0)}ms${escapeHtml(hwTag)}</span>
       `;
       refs.detail.innerHTML = `
-        AI 回复瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}%) → 惯性 Stable: ${escapeHtml(em.stable.cluster_id)}<br/>
+        AI 回复瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}%) → 惯性 Stable: ${escapeHtml(em.stable.cluster_id)} (UNO #${escapeHtml(cmdCode)})<br/>
         V:${em.stable.ema_valence >= 0 ? "+" : ""}${em.stable.ema_valence.toFixed(2)} · A:${em.stable.ema_arousal.toFixed(2)} · 判定耗时:${em.timing.llm_ms.toFixed(0)}ms${flags.length ? " · " + escapeHtml(flags.join(" / ")) : ""}${em.error ? "<br/>⚠ API 异常已降级: " + escapeHtml(em.error) : ""}
       `;
     }
@@ -1731,8 +2229,9 @@
                 scrollFeed();
               } else if (evName === "emotion") {
                 if (aiRefs.bubble.querySelector(".typing-caret")) aiRefs.bubble.textContent = replyText;
-                fillEmotionPill(aiRefs, payload);
                 renderMood(payload.stable, payload.raw);
+                const hwRes = await ArduinoLink.dispatchEmotion(payload);
+                fillEmotionPill(aiRefs, payload, hwRes);
                 scrollFeed();
               } else if (evName === "done") {
                 aiRefs.bubble.textContent = payload.reply || replyText;
@@ -1748,10 +2247,11 @@
               aiRefs.bubble.innerHTML = escapeHtml(replyText) + `<span class="typing-caret"></span>`;
               scrollFeed();
             },
-            onEmotion: em => {
+            onEmotion: async em => {
               aiRefs.bubble.textContent = replyText;
-              fillEmotionPill(aiRefs, em);
               renderMood(em.stable, em.raw);
+              const hwRes = await ArduinoLink.dispatchEmotion(em);
+              fillEmotionPill(aiRefs, em, hwRes);
               scrollFeed();
             },
             onDone: info => {
@@ -1885,14 +2385,22 @@
     });
 
     document.getElementById("btnReset").addEventListener("click", async () => {
+      let backendHandledStop = false;
       if (useBackend) {
         const data = await apiJson("/api/reset", { method: "POST" });
         renderWelcome();
         renderMood(data.mood_state, null);
+        if (data.arduino) {
+          ArduinoLink.syncFromBackendStatus(data.arduino);
+          backendHandledStop = !!data.arduino.connected;
+        }
       } else {
         browserEngine.reset();
         renderWelcome();
         renderMood(browserEngine.makeMoodSnapshot(), null);
+      }
+      if (!backendHandledStop && ArduinoLink.isConnected()) {
+        await ArduinoLink.sendCommand("0", "stop");
       }
       toast("已开启一段新对话");
     });

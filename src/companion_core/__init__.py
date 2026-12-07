@@ -14,7 +14,19 @@ from .emotion import (
     StableMoodState,
 )
 
+from .hardware import (
+    ARDUINO_DEFAULT_BAUDRATE,
+    ARDUINO_EMOTION_COMMANDS,
+    ARDUINO_STOP_CMD,
+    ArduinoSerialBridge,
+    resolve_arduino_command,
+)
+
 __all__ = [
+    "ARDUINO_DEFAULT_BAUDRATE",
+    "ARDUINO_EMOTION_COMMANDS",
+    "ARDUINO_STOP_CMD",
+    "ArduinoSerialBridge",
     "ClassificationResult",
     "ClusterSpec",
     "ClusterTaxonomy",
@@ -28,4 +40,5 @@ __all__ = [
     "RuntimeSettings",
     "StabilizerConfig",
     "StableMoodState",
+    "resolve_arduino_command",
 ]

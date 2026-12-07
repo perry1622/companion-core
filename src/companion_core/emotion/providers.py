@@ -373,40 +373,25 @@ def generate_local_companion_reply(
 ) -> str:
     """Generate an expressive offline Momo reply whose own emotion is then clustered."""
     t = user_text.strip().lower()
-    if any(k in t for k in ("可爱", "好看", "聪明", "厉害", "夸你", "真棒", "漂亮")):
+    if any(k in t for k in ("笨", "烦人", "滚", "讨厌你", "气死", "离谱", "过分", "受够", "敷衍")):
         pool = [
-            "哎呀突然这么夸我，怪不好意思的…被你夸得都要脸红了啦！",
-            "哪、哪有你说的那么好啦，你再夸我我就要害羞捂脸了～",
-        ]
-    elif any(k in t for k in ("笨", "烦人", "滚", "讨厌你", "气死", "离谱", "过分", "受够")):
-        pool = [
-            "哼，这也太过分了吧！气鼓鼓，我站你这边一起吐槽出气！",
-            "哼，怎么能这样说呢，真的太离谱了，气死我了！",
+            "哼，这也太过分了吧！气鼓鼓，我才没有敷衍你呢，真的气死我了！",
+            "哼，怎么能这样说呢，真的太离谱了，我站你这边一起吐槽出气！",
         ]
     elif any(k in t for k in ("通过", "开心", "太棒", "好消息", "赢了", "顺利", "哈哈", "拿到")):
         pool = [
             "太好啦！！真替你开心呀，好耶超棒的，快好好奖励一下自己～",
             "哈哈太棒啦！听完我都跟着雀跃起来了，快多给我讲讲细节！",
         ]
-    elif any(k in t for k in ("想你", "喜欢你", "有你真好", "抱抱", "贴贴", "谢谢你", "陪我")):
+    elif any(k in t for k in ("可爱", "好看", "聪明", "厉害", "夸你", "真棒", "漂亮", "想你", "喜欢你", "有你真好", "抱抱", "贴贴", "谢谢你", "陪我")):
         pool = [
-            "听到你这么说心里暖暖的，抱抱你，我一直都在这里陪着你呀～",
-            "贴贴～有你在我也很开心呢，乖啦随时想聊我都陪着你。",
+            "听到你这么说心里暖暖的，抱抱你，突然这么夸我还有点害羞呢，我一直都在陪着你呀～",
+            "贴贴～被你夸得都要脸红了啦，有你在身边感觉特别温暖，随时想聊我都陪着你。",
         ]
-    elif any(k in t for k in ("紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "崩溃")):
+    elif any(k in t for k in ("难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心", "紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "崩溃", "晕")):
         pool = [
-            "听着好心疼呀，你现在还好吗？先深呼吸别勉强自己，累了就歇一会儿吧。",
-            "怎么这么让人担心呀，别一个人硬扛着，慢一点没关系的，我在呢。",
-        ]
-    elif any(k in t for k in ("难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心")):
-        pool = [
-            "听起来好让人难过呀…唔，我也跟着心里空落落的，好遗憾呀，抱抱你。",
-            "好让人委屈呀，叹气…不想强打精神也没关系，难过的时候我安静陪着你。",
-        ]
-    elif "?" in t or "？" in t or any(k in t for k in ("为什么", "居然", "猜猜", "怎么回事")):
-        pool = [
-            "诶？真的假的，后来怎么样了！哇居然还有这种事，快展开说说！",
-            "让我想想哦，这件事还挺让人好奇的，为什么会这样呢？",
+            "听着好心疼好难过呀…累坏了吧，别勉强自己，先歇一会儿我安静陪着你。",
+            "唔，好让人委屈遗憾呀，叹气…别一个人硬扛着，难过的时候有我在呢。",
         ]
     else:
         pool = [
@@ -484,15 +469,7 @@ class LocalHeuristicProvider:
                     best_spec = spec
 
             if best_score <= 0.0:
-                if "？" in text or "?" in text:
-                    cid, _ = taxonomy.resolve_id("curious")
-                    if cid:
-                        best_spec = taxonomy.get(cid)
-                        confidence = 0.56
-                    else:
-                        confidence = 0.42
-                else:
-                    confidence = 0.42
+                confidence = 0.42
             else:
                 intensifier_boost = 0.08 if any(tok in text for tok in self._INTENSIFIERS) else 0.0
                 confidence = min(0.96, 0.58 + best_score * 0.09 + intensifier_boost)
