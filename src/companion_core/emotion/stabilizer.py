@@ -130,7 +130,6 @@ class MoodInertiaStabilizer:
         is_strong_override = (
             raw.confidence >= cfg.strong_override_confidence
             and raw_cid != prev_cluster
-            and raw_cid != self.taxonomy.default_cluster_id
         )
         is_low_conf = raw.confidence < cfg.low_confidence_threshold
 

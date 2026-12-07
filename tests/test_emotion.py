@@ -76,7 +76,7 @@ class TestTaxonomyAndParser(unittest.TestCase):
         self.taxonomy = ClusterTaxonomy.from_json_file(DEFAULT_CLUSTERS)
 
     def test_default_model_constant(self) -> None:
-        self.assertEqual(DEFAULT_MODEL, "deepseekv4flash1017")
+        self.assertEqual(DEFAULT_MODEL, "deepseek-chat")
 
     def test_default_taxonomy_matches_five_arduino_modes(self) -> None:
         self.assertEqual(self.taxonomy.ids, ["joy", "warmth", "calm", "sadness", "anger"])
@@ -332,7 +332,7 @@ class TestOpenAICompatibleProviderAndClassifier(unittest.TestCase):
         classifier = EmotionClassifier(self.taxonomy, provider, ultra_fast=True)
         try:
             r1 = classifier.classify("听着好心疼好难过呀，先歇一会儿别勉强自己")
-            self.assertEqual(r1.model, "deepseekv4flash1017")
+            self.assertEqual(r1.model, "deepseek-chat")
             self.assertEqual(r1.raw.cluster_id, "sadness")
             self.assertEqual(r1.stable.cluster_id, "sadness")
             self.assertEqual(r1.usage.cached_tokens, 180)

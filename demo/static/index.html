@@ -829,7 +829,7 @@
           </svg>
         </button>
         <div class="title-group">
-          <h1>Momo <span class="version-badge">v0.5.2</span></h1>
+          <h1>Momo <span class="version-badge">v0.5.3</span></h1>
           <div id="statusSubtitle" class="subtitle">初始化 AI 回复情绪引擎...</div>
         </div>
       </div>
@@ -894,14 +894,18 @@
         <input id="inpBaseUrl" type="text" value="https://api.deepseek.com/v1" />
       </div>
 
+      <datalist id="deepseekModels">
+        <option value="deepseek-chat"></option>
+        <option value="deepseek-reasoner"></option>
+      </datalist>
       <div class="grid-2">
         <div class="field">
           <label for="inpEmotionModel">AI 情绪判定模型</label>
-          <input id="inpEmotionModel" type="text" value="deepseekv4flash1017" />
+          <input id="inpEmotionModel" type="text" value="deepseek-chat" list="deepseekModels" />
         </div>
         <div class="field">
           <label for="inpReplyModel">陪伴回复模型</label>
-          <input id="inpReplyModel" type="text" value="deepseekv4flash1017" placeholder="留空则同左" />
+          <input id="inpReplyModel" type="text" value="deepseek-chat" list="deepseekModels" placeholder="留空则同左" />
         </div>
       </div>
 
@@ -1057,6 +1061,7 @@
     const STARTERS = [
       "你今天怎么这么可爱呀，好喜欢跟你聊天",
       "好消息！！我刚才通过终面啦！",
+      "我们安静坐一会儿，平平静静聊会儿天吧",
       "今天加班累死我了，头还有点晕...",
       "哼，你刚才是不是在敷衍我，好过分！"
     ];
@@ -1088,8 +1093,8 @@
         this.settings = {
           provider: "auto",
           base_url: "https://api.deepseek.com/v1",
-          model: "deepseekv4flash1017",
-          reply_model: "deepseekv4flash1017",
+          model: "deepseek-chat",
+          reply_model: "deepseek-chat",
           api_key: "",
           ultra_fast: true,
           use_json_mode: true
@@ -1299,7 +1304,7 @@
         this.lastTs = now;
         this.turnCount += 1;
         const effInertia = cfg.inertia * Math.pow(0.5, dt / cfg.half_life_seconds);
-        const isStrong = raw.confidence >= cfg.strong_override_confidence && cid !== prev && cid !== this.taxonomy.default_cluster_id;
+        const isStrong = raw.confidence >= cfg.strong_override_confidence && cid !== prev;
         const isLow = raw.confidence < cfg.low_confidence_threshold;
 
         let w = (1 - effInertia) * Math.max(0.15, raw.confidence);
@@ -1495,6 +1500,9 @@
         }
         if (["难过", "想哭", "失落", "委屈", "孤单", "失败", "emo", "伤心", "紧张", "担心", "来不及", "累", "加班", "发烧", "生病", "害怕", "慌", "崩溃", "晕"].some(k => t.includes(k))) {
           return pick(["听着好心疼好难过呀…累坏了吧，别勉强自己，先歇一会儿我安静陪着你。", "唔，好让人委屈遗憾呀，叹气…别一个人硬扛着，难过的时候有我在呢。"]);
+        }
+        if (["安静", "平静", "平平静静", "放空", "慢慢聊", "歇会儿", "发呆"].some(k => t.includes(k))) {
+          return pick(["嗯嗯，挺平和的节奏呢，我在听呢，那我们慢慢聊吧，随时都可以。", "好呀没问题，挺平和舒服的，我在听呢，我们慢慢聊吧。"]);
         }
         return pick(["嗯嗯，我在听呢，那我们慢慢聊吧，今天还有什么有意思的事呀？", "好呀没问题，挺平和的节奏呢，随时想到什么都可以跟我说。"]);
       }
@@ -2538,11 +2546,38 @@
       document.getElementById("btnToggleKey").textContent = show ? "隐藏" : "显示";
     });
 
+    function persistApiDraft() {
+      if (!document.getElementById("chkRemember").checked) return;
+      const apiKey = document.getElementById("inpApiKey").value.trim();
+      const baseUrl = document.getElementById("inpBaseUrl").value.trim() || "https://api.deepseek.com/v1";
+      const model = document.getElementById("inpEmotionModel").value.trim() || "deepseek-chat";
+      const replyModel = document.getElementById("inpReplyModel").value.trim() || model;
+      const ultraFast = document.getElementById("chkUltraFast").checked;
+      let prev = {};
+      try { prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+      const saved = {
+        baseUrl,
+        model,
+        replyModel,
+        ultraFast,
+        apiKey: apiKey || prev.apiKey || ""
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch {}
+    }
+
+    ["inpApiKey", "inpBaseUrl", "inpEmotionModel", "inpReplyModel", "chkUltraFast"].forEach(id => {
+      document.getElementById(id).addEventListener("change", persistApiDraft);
+    });
+    document.getElementById("chkRemember").addEventListener("change", () => {
+      if (document.getElementById("chkRemember").checked) persistApiDraft();
+      else { try { localStorage.removeItem(STORAGE_KEY); } catch {} }
+    });
+
     document.getElementById("btnSaveApi").addEventListener("click", async () => {
       const btn = document.getElementById("btnSaveApi");
       const apiKey = document.getElementById("inpApiKey").value.trim();
-      const baseUrl = document.getElementById("inpBaseUrl").value.trim();
-      const model = document.getElementById("inpEmotionModel").value.trim() || "deepseekv4flash1017";
+      const baseUrl = document.getElementById("inpBaseUrl").value.trim() || "https://api.deepseek.com/v1";
+      const model = document.getElementById("inpEmotionModel").value.trim() || "deepseek-chat";
       const replyModel = document.getElementById("inpReplyModel").value.trim() || model;
       const ultraFast = document.getElementById("chkUltraFast").checked;
 
@@ -2551,25 +2586,21 @@
         return;
       }
 
+      // Persist immediately before network test so Key & model are never lost even if warmup fails
+      if (document.getElementById("chkRemember").checked) {
+        persistApiDraft();
+      } else {
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      }
+
       btn.disabled = true;
       btn.textContent = "连接测试中...";
       try {
         const patch = { provider: "api", base_url: baseUrl, model, reply_model: replyModel, ultra_fast: ultraFast };
         if (apiKey) patch.api_key = apiKey;
         const st = await applyConfigPatch(patch);
-        const warm = useBackend ? await apiJson("/api/warmup", { method: "POST" }) : await browserEngine.warmup();
         syncUIState(st);
-
-        if (document.getElementById("chkRemember").checked) {
-          const saved = { baseUrl, model, replyModel, ultraFast };
-          if (apiKey) saved.apiKey = apiKey;
-          else {
-            try { const prev = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); if (prev.apiKey) saved.apiKey = prev.apiKey; } catch {}
-          }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
-        }
+        const warm = useBackend ? await apiJson("/api/warmup", { method: "POST" }) : await browserEngine.warmup();
         apiOverlay.classList.remove("open");
         toast(`DeepSeek 连接成功 · 预热耗时 ${warm.latency_ms}ms`);
       } catch (err) {
@@ -2708,20 +2739,40 @@
           "当前为纯浏览器零依赖模式（手机/电脑直接打开即可用）：Key 仅保存在你的本机浏览器并直连 API，不经过任何第三方服务器。";
       }
 
-      const rawSaved = localStorage.getItem(STORAGE_KEY);
-      if (rawSaved && !st.settings.has_api_key) {
+      let rawSaved = null;
+      try { rawSaved = localStorage.getItem(STORAGE_KEY); } catch {}
+      if (rawSaved) {
         try {
           const saved = JSON.parse(rawSaved);
+          const baseUrl = saved.baseUrl || st.settings.base_url;
+          const isOfficialDeepSeek = baseUrl.includes("api.deepseek.com");
+          // Auto-migrate legacy placeholder model name on official DeepSeek API
+          const cleanModel = (isOfficialDeepSeek && saved.model === "deepseekv4flash1017")
+            ? "deepseek-chat"
+            : (saved.model || st.settings.model || "deepseek-chat");
+          const cleanReplyModel = (isOfficialDeepSeek && saved.replyModel === "deepseekv4flash1017")
+            ? "deepseek-chat"
+            : (saved.replyModel || cleanModel);
+
           if (saved.apiKey) {
             document.getElementById("inpApiKey").value = saved.apiKey;
-            st = await applyConfigPatch({
-              provider: "api",
-              api_key: saved.apiKey,
-              base_url: saved.baseUrl || st.settings.base_url,
-              model: saved.model || st.settings.model,
-              reply_model: saved.replyModel || saved.model || st.settings.model,
-              ultra_fast: saved.ultraFast !== false
-            });
+            if (!st.settings.has_api_key) {
+              st = await applyConfigPatch({
+                provider: "api",
+                api_key: saved.apiKey,
+                base_url: baseUrl,
+                model: cleanModel,
+                reply_model: cleanReplyModel,
+                ultra_fast: saved.ultraFast !== false
+              });
+            }
+          } else {
+            st.settings.base_url = baseUrl;
+            st.settings.model = cleanModel;
+            st.settings.reply_model = cleanReplyModel;
+          }
+          if (cleanModel !== saved.model || cleanReplyModel !== saved.replyModel) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, baseUrl, model: cleanModel, replyModel: cleanReplyModel }));
           }
         } catch {}
       }
