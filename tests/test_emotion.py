@@ -213,6 +213,24 @@ class TestMoodInertiaStabilizer(unittest.TestCase):
 
 
 class TestArduinoSerialBridgeAndLinkage(unittest.TestCase):
+    def test_client_managed_feedback_never_dispatches_before_window_completes(self) -> None:
+        port = _FakeSerialPort("COM3", 9600, 0.2)
+        bridge = ArduinoSerialBridge(serial_factory=lambda *args: port, reset_wait_s=0.0)
+        try:
+            bridge.connect("COM3")
+            bridge.configure(trigger_mode="every_turn")
+            for turn in range(1, 5):
+                result = bridge.dispatch_from_classification(
+                    cluster_id="anger", switched=True, turn_count=turn, client_managed_feedback=True
+                )
+                self.assertEqual(result["reason"], "client_managed_feedback")
+                self.assertFalse(result["sent"])
+            self.assertEqual(port.written, [])
+            bridge.send_command("4", emotion_id="sadness")
+            self.assertEqual(port.written, [b"4\n"])
+        finally:
+            bridge.disconnect()
+
     def test_first_calm_reply_runs_breathing_once(self) -> None:
         bridge = ArduinoSerialBridge(serial_factory=_FakeSerialPort, reset_wait_s=0.0)
         try:
@@ -506,6 +524,17 @@ class TestFastAPIDemoEndpoints(unittest.TestCase):
             # Verify exact serial bytes written: reset('0'), joy('1'), anger('5')
             self.assertEqual(opened_ports[0].written, [b"0\n", b"1\n", b"5\n"])
 
+            # Browser-managed requests classify normally, but only the browser's
+            # completed personality window may issue the physical command.
+            for route in ("/api/chat", "/api/chat/stream"):
+                st, response = await call_asgi_raw("POST", route, {"text": "好消息！太开心啦", "client_managed_feedback": True})
+                self.assertEqual(st, 200)
+                self.assertIn('"client_managed_feedback"', response)
+                self.assertEqual(opened_ports[0].written, [b"0\n", b"1\n", b"5\n"])
+            st, manual = await call_asgi("POST", "/api/arduino/send", {"cmd": "4", "emotion_id": "sadness"})
+            self.assertTrue(manual["sent"])
+            self.assertEqual(opened_ports[0].written[-1], b"4\n")
+
             st, bench = await call_asgi("POST", "/api/benchmark", {"repeat_count": 3})
             self.assertEqual(st, 200)
             self.assertEqual(bench["summary"]["consistency_rate"], 1.0)
@@ -525,10 +554,15 @@ class TestStdlibServerFallback(unittest.TestCase):
             sys.path.insert(0, str(demo_dir))
         from stdlib_server import create_stdlib_server  # noqa: E402
 
+        mock_port = _FakeSerialPort("COM3", 9600, 0.2)
+        bridge = ArduinoSerialBridge(serial_factory=lambda *args: mock_port, reset_wait_s=0.0)
+        bridge.connect("COM3")
+        bridge.configure(trigger_mode="every_turn")
         httpd = create_stdlib_server(
             host="127.0.0.1",
             port=0,
             settings=RuntimeSettings(provider="local", clusters_path=DEFAULT_CLUSTERS),
+            arduino=bridge,
         )
         port = httpd.server_address[1]
         th = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -558,9 +592,21 @@ class TestStdlibServerFallback(unittest.TestCase):
                 self.assertIn("event: done", sse)
                 self.assertIn('"cluster_id": "warmth"', sse)
                 self.assertLess(sse.index("event: delta"), sse.index("event: emotion"))
+            before = list(mock_port.written)
+            self.assertTrue(before)
+            for route in ("/api/chat", "/api/chat/stream"):
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}{route}",
+                    data=json.dumps({"text": "好消息！太开心啦", "client_managed_feedback": True}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"}, method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    self.assertIn('"client_managed_feedback"', resp.read().decode("utf-8"))
+                self.assertEqual(mock_port.written, before)
         finally:
             httpd.shutdown()
             httpd.server_close()
+            bridge.disconnect()
 
 
 if __name__ == "__main__":

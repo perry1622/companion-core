@@ -338,45 +338,8 @@
     }
     @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.18; } }
 
-    .emotion-tag-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-    .emotion-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      color: var(--ink-soft);
-      background: rgba(255, 255, 255, 0.70);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 3px 10px rgba(198, 102, 138, 0.07);
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s ease;
-    }
-    .emotion-pill:hover { background: rgba(255, 255, 255, 0.95); }
-    .emotion-pill .ms { font-family: var(--mono); font-size: 10.5px; color: var(--ink-muted); }
-    .emotion-pill .state-flag {
-      font-size: 10.5px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(244, 127, 166, 0.14);
-      color: var(--rose-600);
-    }
-    .emotion-pill .state-flag.hold { background: rgba(148, 163, 184, 0.15); color: var(--ink-soft); }
-    .emotion-detail {
-      display: none;
-      font-size: 11px;
-      font-family: var(--mono);
-      color: var(--ink-soft);
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.94);
-      border-radius: 12px;
-      padding: 6px 10px;
-      text-align: left;
-      line-height: 1.55;
-    }
-    .emotion-detail.open { display: block; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .glass-btn:disabled { opacity: .5; cursor: wait; transform: none; }
 
     .starter-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
     .starter-chip {
@@ -808,6 +771,7 @@
       .whale-perch, .whale-sprite { width: 82px; height: 66px; }
       .version-badge, .subtitle, .api-full { display: none; }
       .topbar-actions { gap: 6px; }
+      .topbar-actions #btnApiModal { display: none; }
       .glass-btn { padding: 6px 10px; font-size: 12px; }
       .glass-btn.icon-only { width: 32px; height: 32px; padding: 6px; }
       .chat-feed { padding: 14px 12px 48px; }
@@ -815,7 +779,15 @@
       .msg-row { max-width: 90%; }
       .grid-2 { grid-template-columns: 1fr; }
     }
+    @media (max-width: 380px) {
+      .topbar { padding-left: 8px; padding-right: 8px; gap: 4px; }
+      .identity { gap: 6px; }
+      .title-group h1 { font-size: 14px; }
+      .topbar-actions { gap: 4px; }
+      .topbar .glass-btn { padding: 6px; gap: 4px; font-size: 11px; }
+    }
   </style>
+  <link rel="stylesheet" href="assets/personality/whale-dial.css" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true">
@@ -846,6 +818,18 @@
           <span id="hdrMoodEmoji">😌</span>
           <span id="hdrMoodLabel">平静温和</span>
         </button>
+
+        <div id="btnPersonality" class="whale-dial" role="slider" tabindex="0" aria-label="Momo 性格" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="5" aria-valuenow="5" aria-describedby="dialHelp">
+          <span class="dial-whale" aria-hidden="true"></span>
+          <span class="dial-caption" aria-hidden="true">
+            <strong class="dial-name"></strong>
+            <span class="dial-rail">
+              <span class="dial-track"><span class="dial-progress"></span></span>
+              <span class="dial-thumb"></span>
+            </span>
+          </span>
+          <span class="sr-only" id="dialHelp">点按查看性格，按住向左滑更安静，向右滑更热情，松手选定。也可拖动下方滑钮或用方向键调节。</span>
+        </div>
 
         <button id="btnApiModal" class="glass-btn" title="配置 DeepSeek API Key">
           <span id="apiDot" class="status-dot"></span>
@@ -967,11 +951,8 @@
           <input id="inpArduinoPort" type="text" placeholder="串口号，如 COM3 或 /dev/ttyACM0" />
         </div>
         <div class="arduino-opts">
-          <label><input id="chkArduinoAuto" type="checkbox" checked /> AI 回复自动联动</label>
-          <select id="selArduinoTrigger" class="arduino-select" aria-label="触发策略">
-            <option value="on_switch">仅情绪切换（忽略延续）</option>
-            <option value="every_turn">含情绪延续（每轮响应）</option>
-          </select>
+          <label><input id="chkArduinoAuto" type="checkbox" checked /> 启用自动气动反馈</label>
+          <button id="btnDrawerPersonality" class="glass-btn" type="button">热情活泼 · 每1轮反馈</button>
         </div>
         <div id="arduinoModes" class="arduino-modes" aria-label="Arduino 5 类情绪指令映射">
           <div class="mode-chip" data-cluster="joy"><strong>1</strong><span>喜悦</span></div>
@@ -984,8 +965,12 @@
       </div>
 
       <div class="drawer-section">
+        <button id="btnDrawerApi" class="glass-btn" type="button">DeepSeek API 设置</button>
+      </div>
+
+      <div class="drawer-section">
         <div class="sec-title">
-          <span>AI 情绪惯性坐标（Valence · Arousal）</span>
+          <span>最近一次反馈情绪</span>
           <span id="vaCoords" style="font-family:var(--mono);font-weight:500">V:+0.10 A:0.25</span>
         </div>
         <div class="va-row">
@@ -1048,22 +1033,11 @@
   <div id="toast" class="toast"></div>
 
   <script src="assets/whale/mimic.js"></script>
+  <script src="assets/personality/feedback.js"></script>
+  <script src="assets/personality/whale-dial.js"></script>
   <script>
     const STORAGE_KEY = "companion_core_api_cfg_v1";
     const SKIN_STORAGE_KEY = "companion_core_whale_skin_v1";
-
-    const REASON_ZH = {
-      initial_turn: "首轮识别",
-      initial_default: "默认平静",
-      initial_low_conf: "低置信保持",
-      reinforced: "情绪延续",
-      strong_override: "强情绪直切",
-      score_margin: "趋势切换",
-      confirmed_shift: "多轮确认切换",
-      hold_low_conf: "短句防抖保持",
-      hold_inertia: "惯性平滑保持",
-      snapshot: "当前状态"
-    };
 
     const STARTERS = [
       "你今天怎么这么可爱呀，好喜欢跟你聊天",
@@ -1909,7 +1883,6 @@
       const portRow = document.getElementById("arduinoPortRow");
       const inpPort = document.getElementById("inpArduinoPort");
       const chkAuto = document.getElementById("chkArduinoAuto");
-      const selTrigger = document.getElementById("selArduinoTrigger");
       const logEl = document.getElementById("arduinoLog");
       const modeChips = Array.from(document.querySelectorAll("#arduinoModes .mode-chip"));
 
@@ -1919,7 +1892,6 @@
       let reader = null;
       let reading = false;
       let ready = false;
-      let lastSentCmd = null;
       let backendConnected = false;
       let backendPortLabel = "";
       let logs = [];
@@ -2027,7 +1999,6 @@
             await new Promise(r => setTimeout(r, 1800));
             if (port === selected) {
               ready = true;
-              lastSentCmd = null;
               addLog("sys", "UNO R3 已就绪，将随 AI 回复情绪自动执行");
               updateUI();
               toast("Arduino UNO R3 已连接（9600 baud）");
@@ -2072,7 +2043,6 @@
         if (transport === "webserial") {
           reading = false;
           ready = false;
-          lastSentCmd = null;
           try { await reader?.cancel(); } catch {}
           try { writer?.releaseLock(); } catch {}
           try { await port?.close(); } catch {}
@@ -2101,7 +2071,6 @@
           try {
             const data = new TextEncoder().encode(`${clean}\n`);
             await writer.write(data);
-            lastSentCmd = clean === "0" ? null : clean;
             addLog("tx", `CMD ${clean} (${MODE_NAME[clean]})`);
             return { sent: true, cmd: clean, mode: MODE_NAME[clean], emotion_id: emotionId, reason: "ok" };
           } catch (err) {
@@ -2164,25 +2133,17 @@
           return em.arduino_dispatch;
         }
 
-        // Otherwise dispatch via browser Web Serial if connected
-        if (transport !== "webserial" || !writer || !ready) {
-          if (transport === "none" || em.arduino_dispatch?.reason === "auto_sync_disabled") {
-            motion?.play(resolveCmd(em.stable.cluster_id, em.stable_cluster), true);
-          }
-          return em.arduino_dispatch || null;
-        }
         const cmd = resolveCmd(em.stable.cluster_id, em.stable_cluster);
         if (!chkAuto.checked) {
           motion?.play(cmd, true);
           return { sent: false, cmd, reason: "auto_sync_disabled" };
         }
         if (!cmd) return null;
-        const mode = selTrigger.value;
-        const shouldFire = (mode === "every_turn")
-          || !!em.stable.switched
-          || lastSentCmd !== cmd;
-        if (!shouldFire) return { sent: false, cmd, mode: MODE_NAME[cmd], reason: "unchanged_mood" };
-
+        if (transport === "none" || (transport === "webserial" && !ready)) {
+          motion?.play(cmd, true);
+          return { sent: false, cmd, reason: "not_connected" };
+        }
+        // 已由性格窗口控制频率；相邻窗口即使情绪相同，也各反馈一次。
         return await sendCommand(cmd, em.stable.cluster_id);
       }
 
@@ -2194,7 +2155,6 @@
         if (transport !== "webserial") {
           transport = backendConnected ? "backend" : "none";
           chkAuto.checked = st.auto_sync !== false;
-          if (st.trigger_mode) selTrigger.value = st.trigger_mode;
           if (Array.isArray(st.recent_logs) && st.recent_logs.length) {
             logs = st.recent_logs.map(l => ({ dir: l.dir, text: l.text }));
             renderLogs();
@@ -2203,19 +2163,12 @@
         updateUI();
       }
 
-      const TRIGGER_STORAGE_KEY = "companion_core_arduino_trigger_v1";
-      try {
-        const savedTrig = localStorage.getItem(TRIGGER_STORAGE_KEY);
-        if (savedTrig === "on_switch" || savedTrig === "every_turn") selTrigger.value = savedTrig;
-      } catch {}
-
       async function syncBackendConfig() {
-        try { localStorage.setItem(TRIGGER_STORAGE_KEY, selTrigger.value); } catch {}
         if (!useBackend) return;
         try {
           await apiJson("/api/arduino/config", {
             method: "PUT",
-            body: JSON.stringify({ auto_sync: chkAuto.checked, trigger_mode: selTrigger.value })
+            body: JSON.stringify({ auto_sync: chkAuto.checked })
           });
         } catch {}
       }
@@ -2227,7 +2180,6 @@
       });
       btnStop.addEventListener("click", () => sendStop());
       chkAuto.addEventListener("change", syncBackendConfig);
-      selTrigger.addEventListener("change", syncBackendConfig);
 
       updateUI();
 
@@ -2249,6 +2201,48 @@
     const browserEngine = new BrowserCompanionEngine();
     let appState = null;
     let isSending = false;
+    const PERSONALITY_STORAGE_KEY = "companion_core_personality_v1";
+    let savedPersonality = "enthusiastic";
+    try { savedPersonality = localStorage.getItem(PERSONALITY_STORAGE_KEY) || savedPersonality; } catch {}
+    const feedback = new MomoFeedback.FeedbackWindow(savedPersonality);
+
+    const personalityControl = document.getElementById("btnPersonality");
+    const dial = MomoDial.attach({
+      element: personalityControl, personalities: MomoFeedback.personalities,
+      current: () => feedback.personality,
+      commit(p) {
+        if (isSending || !feedback.select(p.id)) return;
+        try { localStorage.setItem(PERSONALITY_STORAGE_KEY, p.id); } catch {}
+        renderFeedbackRhythm();
+        WhaleCompanion.motion.stop();
+        // 只在松手选定新性格时停一次旧动作；预览不发指令、不清空轮数。
+        if (ArduinoLink.isConnected()) {
+          ArduinoLink.sendCommand("0", "stop").then(result => {
+            if (!result?.sent) toast("旧动作未能停止，请检查气囊连接");
+          }).catch(() => toast("未能发送停止指令，请检查气囊连接"));
+        }
+      }
+    });
+
+    function renderFeedbackRhythm() {
+      const p = feedback.personality;
+      const progress = p.rounds ? ` · 已积累 ${feedback.progress}/${p.rounds} 轮` : "";
+      document.getElementById("btnDrawerPersonality").textContent = `${p.name} · ${p.rhythm}${progress}`;
+      document.getElementById("btnMoodPill").title = feedback.lastEmotion
+        ? "最近一次反馈的主要情绪；点击查看详情"
+        : "当前为初始状态；达到所选性格的轮数后更新反馈情绪";
+    }
+
+    async function completeFeedbackTurn(emotion) {
+      const output = feedback.accept(emotion, appState.taxonomy);
+      renderFeedbackRhythm();
+      if (!output) return; // 继续倾听：不更新情绪标签，也不启动鲸鱼动作或气泵。
+      renderMood(output.stable, output.raw);
+      const result = await ArduinoLink.dispatchEmotion(output);
+      if (result?.reason === "write_error" || result?.reason === "backend_error") {
+        toast("气动反馈发送失败，请在菜单中查看硬件连接");
+      }
+    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
@@ -2282,7 +2276,7 @@
       const modeTag = useBackend ? "" : " · 纯浏览器直连";
       document.getElementById("statusSubtitle").textContent = isApi
         ? `AI 回复情绪实时驱动 · ${state.model}${modeTag}`
-        : `离线体验中${modeTag} · 点右上角可接 DeepSeek API`;
+        : `离线体验中${modeTag} · 菜单中可接入 DeepSeek API`;
 
       document.getElementById("inpBaseUrl").value = state.settings.base_url;
       document.getElementById("inpEmotionModel").value = state.settings.model;
@@ -2300,7 +2294,7 @@
       document.getElementById("clustersEditor").value = JSON.stringify(state.taxonomy, null, 2);
       if (state.arduino) ArduinoLink.syncFromBackendStatus(state.arduino);
       else ArduinoLink.refreshUI();
-      renderMood(state.mood_state, null);
+      renderMood(feedback.lastEmotion?.stable || browserEngine.makeMoodSnapshot(), feedback.lastEmotion?.raw || null);
     }
 
     function renderMood(mood, raw) {
@@ -2366,7 +2360,7 @@
       const row = document.createElement("div");
       row.className = "msg-row assistant";
       row.innerHTML = `
-        <div class="bubble">嗨，我是 Momo 🌸<br/>跟我聊点什么吧！每次我回复你时，趴在输入框上的大肥鱼和 Arduino UNO R3 气动装置都会按 5 类标准情绪（喜悦/温暖/平静/低落/生气）实时同步动作。按住大肥鱼可以随意拖动，点左上角菜单键可以切换形象或连接 Arduino 哦。</div>
+        <div class="bubble">嗨，我是 Momo 🌸<br/>今天想聊些什么？我会认真听你说。轻点右上角的小鲸鱼，看看我的性格。按住鲸鱼或拖动滑钮，向左更安静，向右更热情。星空越满，气囊回应越频繁。</div>
         <div class="starter-wrap" id="starterWrap">
           ${STARTERS.map(t => `<button class="starter-chip" type="button" data-text="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
         </div>
@@ -2394,66 +2388,34 @@
       row.className = "msg-row assistant";
       row.innerHTML = `
         <div class="bubble"><span class="typing-caret"></span></div>
-        <div class="emotion-tag-wrap" style="display:none">
-          <div class="emotion-pill" title="点击展开瞬时 Raw、惯性 Stable 与 Arduino 联动详情">
-            <span class="ms">判定情绪中...</span>
-          </div>
-          <div class="emotion-detail"></div>
-        </div>
       `;
       const bubble = row.querySelector(".bubble");
-      const tagWrap = row.querySelector(".emotion-tag-wrap");
-      const pill = row.querySelector(".emotion-pill");
-      const detail = row.querySelector(".emotion-detail");
-      pill.addEventListener("click", () => detail.classList.toggle("open"));
       feed.appendChild(row);
       scrollFeed();
-      return { bubble, tagWrap, pill, detail };
-    }
-
-    function fillEmotionPill(refs, em, hwDispatch = null) {
-      refs.tagWrap.style.display = "flex";
-      const reason = REASON_ZH[em.stable.switch_reason] || em.stable.switch_reason;
-      const flags = [];
-      if (em.timing.fast_path) flags.push("fast-path");
-      if (em.timing.cache_hit) flags.push("cache");
-      if (em.usage.cached_tokens > 0) flags.push(`KV:${em.usage.cached_tokens}`);
-      const disp = hwDispatch || em.arduino_dispatch;
-      const cmdCode = disp?.cmd || ArduinoLink.resolveCmd(em.stable.cluster_id, em.stable_cluster) || "-";
-      const hwTag = disp?.sent ? ` · UNO已发 #${cmdCode}` : "";
-      const hwStatusText = disp?.sent
-        ? `已发 #${cmdCode}`
-        : ({ unchanged_mood: `未重发(同情绪 #${cmdCode})`, auto_sync_disabled: "自动联动已关闭",
-             ble_disconnected: "蓝牙已断开，请重连", write_error: "发送失败，请查看硬件日志",
-             backend_error: "后端通信失败" }[disp?.reason] || "未连接");
-      refs.pill.innerHTML = `
-        <span>${em.stable_cluster.emoji}</span>
-        <strong style="color:${em.stable_cluster.color}">${escapeHtml(em.stable_cluster.label)}</strong>
-        <span class="state-flag ${em.stable.switched ? "" : "hold"}">${escapeHtml(reason)}</span>
-        <span class="ms">${em.timing.total_ms.toFixed(0)}ms${escapeHtml(hwTag)}</span>
-      `;
-      refs.detail.innerHTML = `
-        AI 回复瞬时 Raw: ${em.raw_cluster.emoji}${escapeHtml(em.raw_cluster.label)}(${Math.round(em.raw.confidence * 100)}% · ${escapeHtml(em.raw.parse_status || "ok")}) → 惯性 Stable: ${escapeHtml(em.stable.cluster_id)} · UNO: ${escapeHtml(hwStatusText)}<br/>
-        V:${em.stable.ema_valence >= 0 ? "+" : ""}${em.stable.ema_valence.toFixed(2)} · A:${em.stable.ema_arousal.toFixed(2)} · 判定耗时:${em.timing.llm_ms.toFixed(0)}ms${flags.length ? " · " + escapeHtml(flags.join(" / ")) : ""}${em.error ? "<br/>⚠ API 异常已降级: " + escapeHtml(em.error) : ""}
-      `;
+      return { bubble };
     }
 
     async function sendMessage(rawText) {
       const text = rawText.trim();
       if (!text || isSending) return;
+      if (!appState) { toast("Momo 正在准备，请稍后再发送"); return; }
       isSending = true;
       document.getElementById("btnSend").disabled = true;
+      document.getElementById("btnReset").disabled = true;
+      dial.setBusy(true);
 
       appendUserBubble(text);
       const aiRefs = appendAssistantTurn();
       let replyText = "";
+      let pendingEmotion = null;
+      let completed = false;
 
       try {
         if (useBackend) {
           const resp = await fetch("/api/chat/stream", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text })
+            body: JSON.stringify({ text, client_managed_feedback: true })
           });
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const reader = resp.body.getReader();
@@ -2480,11 +2442,10 @@
                 scrollFeed();
               } else if (evName === "emotion") {
                 if (aiRefs.bubble.querySelector(".typing-caret")) aiRefs.bubble.textContent = replyText;
-                renderMood(payload.stable, payload.raw);
-                const hwRes = await ArduinoLink.dispatchEmotion(payload);
-                fillEmotionPill(aiRefs, payload, hwRes);
+                pendingEmotion = payload;
                 scrollFeed();
               } else if (evName === "done") {
+                completed = true;
                 aiRefs.bubble.textContent = payload.reply || replyText;
                 if (payload.reply_error) toast("回复接口异常，已降级本地回复");
                 scrollFeed();
@@ -2500,18 +2461,19 @@
             },
             onEmotion: async em => {
               aiRefs.bubble.textContent = replyText;
-              renderMood(em.stable, em.raw);
-              const hwRes = await ArduinoLink.dispatchEmotion(em);
-              fillEmotionPill(aiRefs, em, hwRes);
+              pendingEmotion = em;
               scrollFeed();
             },
             onDone: info => {
+              completed = true;
               aiRefs.bubble.textContent = info.reply || replyText;
               if (info.reply_error) toast("回复接口异常，已降级本地回复");
               scrollFeed();
             }
           });
         }
+        if (!completed || !pendingEmotion) throw new Error("本轮回复未完整接收，请重试");
+        await completeFeedbackTurn(pendingEmotion);
         if (aiRefs.bubble.querySelector(".typing-caret")) {
           aiRefs.bubble.textContent = replyText || "嗯嗯，我在听呢～";
         }
@@ -2521,6 +2483,8 @@
       } finally {
         isSending = false;
         document.getElementById("btnSend").disabled = false;
+        document.getElementById("btnReset").disabled = false;
+        dial.setBusy(false);
         document.getElementById("chatInput").focus();
       }
     }
@@ -2565,6 +2529,15 @@
 
     const apiOverlay = document.getElementById("apiOverlay");
     const drawerOverlay = document.getElementById("drawerOverlay");
+    document.getElementById("btnDrawerPersonality").addEventListener("click", () => {
+      drawerOverlay.classList.remove("open");
+      personalityControl.focus();
+      dial.reveal();
+    });
+    document.getElementById("btnDrawerApi").addEventListener("click", () => {
+      drawerOverlay.classList.remove("open");
+      apiOverlay.classList.add("open");
+    });
     document.getElementById("btnApiModal").addEventListener("click", () => apiOverlay.classList.add("open"));
     document.getElementById("btnCloseApi").addEventListener("click", () => apiOverlay.classList.remove("open"));
     apiOverlay.addEventListener("click", e => { if (e.target === apiOverlay) apiOverlay.classList.remove("open"); });
@@ -2660,6 +2633,9 @@
     });
 
     document.getElementById("btnReset").addEventListener("click", async () => {
+      if (isSending) return;
+      feedback.reset();
+      renderFeedbackRhythm();
       WhaleCompanion.motion.stop();
       let backendHandledStop = false;
       if (useBackend) {
@@ -2731,6 +2707,9 @@
           st = browserEngine.statePayload();
         }
         syncUIState(st);
+        feedback.reset();
+        renderFeedbackRhythm();
+        renderMood(st.mood_state, null);
         toast(`已热更新 ${st.taxonomy.clusters.length} 个情绪聚类`);
       } catch (err) {
         toast("聚类 JSON 无效: " + err.message);
@@ -2747,12 +2726,16 @@
         st = browserEngine.statePayload();
       }
       syncUIState(st);
+      feedback.reset();
+      renderFeedbackRhythm();
+      renderMood(st.mood_state, null);
       renderWelcome();
       toast("已恢复默认情绪聚类表");
     });
 
     async function boot() {
       renderWelcome();
+      renderFeedbackRhythm();
       let st = null;
       if (location.protocol === "http:" || location.protocol === "https:") {
         try {

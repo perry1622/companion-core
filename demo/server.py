@@ -61,6 +61,7 @@ class ChatRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
     bypass_cache: bool = False
     bypass_fast_path: bool = False
+    client_managed_feedback: bool = False
 
 
 class StabilizerPatch(BaseModel):
@@ -276,6 +277,7 @@ def create_app(
                 switched=emotion_res.stable.switched,
                 turn_count=emotion_res.stable.turn_count,
                 cluster_spec=emotion_res.stable_cluster,
+                client_managed_feedback=req.client_managed_feedback,
             )
         )
 
@@ -360,6 +362,7 @@ def create_app(
                     switched=emotion_res.stable.switched,
                     turn_count=emotion_res.stable.turn_count,
                     cluster_spec=emotion_res.stable_cluster,
+                    client_managed_feedback=req.client_managed_feedback,
                 )
             )
             em_payload = emotion_res.to_dict()

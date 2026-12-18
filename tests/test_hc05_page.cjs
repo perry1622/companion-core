@@ -26,7 +26,7 @@ class Element extends EventTarget {
   get firstElementChild() { return this.children[0]; }
 }
 
-function fixture({ serial = false } = {}) {
+function fixture({ serial = false, backend = false } = {}) {
   const root = path.join(__dirname, '../demo/static');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const elements = new Map();
@@ -42,6 +42,7 @@ function fixture({ serial = false } = {}) {
   document.getElementById('btnArduinoConnect').parentElement = parent;
   const window = new EventTarget();
   const writes = [];
+  const requests = [];
   const transports = [];
   class FakeBle {
     constructor(options) {
@@ -111,6 +112,10 @@ function fixture({ serial = false } = {}) {
     setTimeout: (fn, ms) => schedule(fn, ms), clearTimeout: id => timers.delete(id),
     setInterval: (fn, ms) => schedule(fn, ms, ms), clearInterval: id => timers.delete(id),
     queueMicrotask, toast: window.toast,
+    apiJson: async (url, options = {}) => {
+      requests.push({ url, body: options.body ? JSON.parse(options.body) : null });
+      return { sent: true, cmd: options.body ? JSON.parse(options.body).cmd : null };
+    },
     escapeHtml: text => String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
   });
   const start = html.indexOf('    let useBackend = false;');
@@ -118,8 +123,9 @@ function fixture({ serial = false } = {}) {
   const end = html.indexOf(endText, start);
   assert.ok(start > 0 && end > start);
   vm.runInContext(html.slice(start, end + endText.length), context);
+  if (backend) vm.runInContext('useBackend = true;', context);
   vm.runInContext(fs.readFileSync(path.join(root, 'assets/ble/hc05-page.js'), 'utf8'), context);
-  return { window, link: window.ArduinoLink, elements, writes, button: parent.children[0], ble: transports[0], advance, timers };
+  return { window, link: window.ArduinoLink, elements, writes, requests, button: parent.children[0], ble: transports[0], advance, timers };
 }
 
 test('ArduinoLink initializes when Web Serial is absent', () => {
@@ -148,12 +154,12 @@ test('BLE routes help, calm breathing, mood changes and stop without touching US
   assert.equal(f.elements.get('btnArduinoConnect').disabled, true);
   const emotion = id => ({ stable: { cluster_id: id, switched: false } });
   assert.equal((await f.link.dispatchEmotion(emotion('calm'))).sent, true);
-  assert.equal((await f.link.dispatchEmotion(emotion('calm'))).reason, 'unchanged_mood');
+  assert.equal((await f.link.dispatchEmotion(emotion('calm'))).sent, true);
   assert.equal((await f.link.dispatchEmotion(emotion('sadness'))).sent, true);
   f.elements.get('chkArduinoAuto').checked = false;
   assert.equal((await f.link.dispatchEmotion(emotion('anger'))).reason, 'auto_sync_disabled');
   await f.link.sendStop();
-  assert.deepEqual(f.writes, ['?', '3\n', '4\n', '0\n']);
+  assert.deepEqual(f.writes, ['?', '3\n', '3\n', '4\n', '0\n']);
   await f.link.disconnect();
   assert.equal(f.link.isConnected(), false);
   assert.equal(f.elements.get('btnArduinoConnect').disabled, false);
@@ -162,7 +168,6 @@ test('BLE routes help, calm breathing, mood changes and stop without touching US
 test('Idle checks send only help, and consecutive every-turn replies stay on BLE', async () => {
   const f = fixture();
   await f.link.connectBLE();
-  f.elements.get('selArduinoTrigger').value = 'every_turn';
   const emotion = { stable: { cluster_id: 'warmth', switched: false } };
   await f.link.dispatchEmotion(emotion);
   await f.advance(30000);
@@ -239,7 +244,6 @@ test('one BLE dispatch keeps the same sad sprite through both pauses, then idles
   assert.equal(f.window.pose.emotion, 'sad');
   await f.advance(3950);
   assert.equal(f.window.pose.step.phase, 'between');
-  assert.equal((await f.link.dispatchEmotion(reply)).reason, 'unchanged_mood');
   await f.advance(4850);
   assert.equal(f.window.pose.step.phase, 'between');
   await f.advance(4840);
@@ -249,4 +253,37 @@ test('one BLE dispatch keeps the same sad sprite through both pauses, then idles
   assert.deepEqual(f.writes.filter(cmd => cmd !== '?'), ['4\n']);
   f.ble.options.onLine('DONE');
   assert.equal(f.window.pose, null);
+});
+
+test('personality windows gate real BLE dispatch and rational mode sends no emotion commands', async () => {
+  const { FeedbackWindow } = require('../demo/static/assets/personality/feedback.js');
+  const taxonomy = { clusters: ['joy', 'calm', 'sadness'].map(id => ({ id, valence: 0, arousal: .5 })) };
+  const f = fixture();
+  await f.link.connectBLE();
+  const window = new FeedbackWindow('playful');
+  for (const id of ['joy', 'sadness', 'calm', 'calm']) {
+    const output = window.accept({ raw: { cluster_id: id }, stable: { cluster_id: 'joy' } }, taxonomy);
+    if (output) await f.link.dispatchEmotion(output);
+  }
+  assert.deepEqual(f.writes, ['?', '4\n', '3\n']);
+  window.select('rational');
+  for (let i = 0; i < 10; i++) {
+    const output = window.accept({ raw: { cluster_id: 'joy' } }, taxonomy);
+    if (output) await f.link.dispatchEmotion(output);
+  }
+  assert.deepEqual(f.writes, ['?', '4\n', '3\n']);
+  await f.link.disconnect();
+});
+
+test('browser-managed backend windows send each aggregate once through the explicit serial endpoint', async () => {
+  const f = fixture({ backend: true });
+  f.link.syncFromBackendStatus({ connected: true, port: 'COM3', auto_sync: true });
+  const aggregate = { stable: { cluster_id: 'sadness', switched: false }, feedback_window: { rounds: 2 } };
+  assert.equal((await f.link.dispatchEmotion(aggregate)).sent, true);
+  assert.equal((await f.link.dispatchEmotion(aggregate)).sent, true);
+  assert.deepEqual(f.requests, [
+    { url: '/api/arduino/send', body: { cmd: '4', emotion_id: 'sadness' } },
+    { url: '/api/arduino/send', body: { cmd: '4', emotion_id: 'sadness' } }
+  ]);
+  assert.deepEqual(f.writes, []);
 });

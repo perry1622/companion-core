@@ -11,7 +11,6 @@
   const badgeText = document.getElementById("arduinoBadgeText");
   const hwDot = document.getElementById("hwDot");
   const auto = document.getElementById("chkArduinoAuto");
-  const trigger = document.getElementById("selArduinoTrigger");
   const original = {
     sendCommand: link.sendCommand.bind(link), sendStop: link.sendStop.bind(link),
     dispatchEmotion: link.dispatchEmotion.bind(link), isConnected: link.isConnected.bind(link),
@@ -23,7 +22,6 @@
   let refreshing = false;
   let session = 0;
   let recovery = null;
-  let lastSent = null;
   let heartbeatTimer = null;
   let heartbeatBusy = false;
   const pendingAcks = new Map();
@@ -37,7 +35,7 @@
   stopButton.style.gridColumn = "1 / -1";
   const hint = document.createElement("div");
   hint.style.cssText = "font-size:11.5px;color:var(--ink-muted);line-height:1.6";
-  hint.textContent = "先用“急停放气(0)”检查ACK 0回执。掉线会自动重连；每条回复都要动作请选择“每轮响应”。";
+  hint.textContent = "先用“急停放气(0)”检查ACK 0回执。掉线会自动重连；自动反馈的间隔由右上角所选性格决定。";
   usbButton.parentElement.after(hint);
 
   function log(direction, text) {
@@ -83,7 +81,6 @@
     },
     onDisconnect: error => {
       motion?.stop();
-      lastSent = null;
       clearAcks();
       stopHeartbeat();
       log("sys", "HC-05蓝牙已断开" + (error ? "：" + error.message : ""));
@@ -128,7 +125,6 @@
           try {
             await ble.reconnect();
             if (!selected || token !== session) return false;
-            lastSent = null;
             log("sys", "HC-05蓝牙已恢复；旧动作未重发，可以继续下一轮对话。");
             await ble.send("?"); // 只查询帮助，不启动气泵。
             startHeartbeat();
@@ -161,7 +157,6 @@
       await ble.connect();
       if (token !== session) return;
       selected = true;
-      lastSent = null;
       log("sys", "HC-05的BLE已连接，正在查询UNO帮助回执…");
       window.toast("HC-05蓝牙已连接");
       await ble.send("?");
@@ -183,7 +178,6 @@
     selected = false;
     connecting = false;
     recovery = null;
-    lastSent = null;
     clearAcks();
     stopHeartbeat();
     ble.disconnect();
@@ -207,7 +201,6 @@
     const abort = motion?.play(cmd);
     try {
       await ble.send(cmd + "\n");
-      lastSent = cmd === "0" ? null : cmd;
       log("tx", "CMD " + cmd + "（已写入蓝牙，执行状态以UNO回执为准）");
       return { sent: true, cmd, emotion_id: emotionId, reason: "ok", transport: "ble" };
     } catch (error) {
@@ -235,9 +228,7 @@
       return { sent: false, cmd, reason: "auto_sync_disabled" };
     }
     if (!cmd) return null;
-    if (ble.connected && trigger.value !== "every_turn" && !emotion.stable.switched && lastSent === cmd) {
-      return { sent: false, cmd, reason: "unchanged_mood" };
-    }
+    // 网页已按性格汇总轮数；每个完整窗口都应反馈，包括连续相同的情绪。
     return link.sendCommand(cmd, emotion.stable.cluster_id);
   };
   link.isConnected = () => ble.connected || original.isConnected();

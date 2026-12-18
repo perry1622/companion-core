@@ -289,8 +289,13 @@ class ArduinoSerialBridge:
         switched: bool,
         turn_count: int,
         cluster_spec: dict[str, Any] | None = None,
+        client_managed_feedback: bool = False,
     ) -> dict[str, Any]:
         """Automatically send emotion command to Arduino according to auto_sync & trigger_mode."""
+        # The web UI aggregates complete turns by personality and sends one explicit
+        # command per window. Never actuate here before that window is complete.
+        if client_managed_feedback:
+            return {"sent": False, "cmd": None, "emotion_id": cluster_id, "reason": "client_managed_feedback"}
         cmd = resolve_arduino_command(cluster_id, cluster_spec)
         if not cmd:
             return {"sent": False, "cmd": None, "emotion_id": cluster_id, "reason": "unmapped_emotion"}
